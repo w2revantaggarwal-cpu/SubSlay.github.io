@@ -1,0 +1,8 @@
+{
+  "name": "Remix SubSlayer",
+  "description": "Subscription auditing and recurring spend intelligence platform.\nfill the website with interactive elements animations playful effects etc. also dont change the original idea and functionality of the app like the features, pricing, etc. also create a suitable logo",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
