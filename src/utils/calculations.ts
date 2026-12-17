@@ -4,14 +4,14 @@ import { getMonthlyCostINR, getYearlyCostINR } from './vampire';
 import { isWithinNextDays } from './dates';
 
 export const CATEGORY_COLORS: Record<SubscriptionCategory, string> = {
-  Streaming: '#FF2D55',
-  Productivity: '#7C3AED',
-  Fitness: '#10B981',
-  Gaming: '#22D3EE',
+  Streaming: '#FF453A',
+  Productivity: '#3B6EFF',
+  Fitness: '#10D48E',
+  Gaming: '#38BDF8',
   Education: '#F59E0B',
   Design: '#F472B6',
   Music: '#38BDF8',
-  Cloud: '#A78BFA',
+  Cloud: '#85A6FF',
   News: '#FB7185',
 };
 
@@ -143,7 +143,7 @@ export function buildCategoryBreakdown(subscriptions: Subscription[]): CategoryB
       category,
       amount: Math.round(info.amount),
       count: info.count,
-      color: CATEGORY_COLORS[category] ?? '#7C3AED',
+      color: CATEGORY_COLORS[category] ?? '#3B6EFF',
     }))
     .sort((a, b) => b.amount - a.amount);
 }

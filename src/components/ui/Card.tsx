@@ -62,9 +62,9 @@ export const Card: React.FC<CardProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        'relative overflow-hidden rounded-2xl transition-[border-color,background-color,box-shadow,transform] duration-[var(--duration-short)] ease-[var(--ease-decelerate)]',
+        'relative overflow-hidden rounded-none transition-[border-color,background-color,box-shadow,transform] duration-[var(--duration-short)] ease-[var(--ease-decelerate)]',
         raised ? 'glass-raised' : 'glass-panel',
-        interactive && 'hover:border-white/20 hover:bg-[#121A33]/75',
+        interactive && 'hover:border-[#F4F3EE]/35 hover:bg-[#101218]',
         PADDING_MAP[padding],
         className
       )}
@@ -74,17 +74,17 @@ export const Card: React.FC<CardProps> = ({
         <>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-200"
+            className="pointer-events-none absolute -inset-px rounded-none transition-opacity duration-200"
             style={{
-              background: `radial-gradient(280px circle at ${spot.x}px ${spot.y}px, rgba(124, 58, 237, 0.14), rgba(34, 211, 238, 0.05) 45%, transparent 75%)`,
+              background: `radial-gradient(260px circle at ${spot.x}px ${spot.y}px, rgba(30, 91, 255, 0.12), rgba(244, 243, 238, 0.04) 45%, transparent 75%)`,
             }}
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-200"
+            className="pointer-events-none absolute inset-0 rounded-none transition-opacity duration-200"
             style={{
               padding: '1px',
-              background: `radial-gradient(200px circle at ${spot.x}px ${spot.y}px, rgba(167, 139, 250, 0.45), rgba(34, 211, 238, 0.2) 45%, transparent 75%)`,
+              background: `radial-gradient(210px circle at ${spot.x}px ${spot.y}px, rgba(244, 243, 238, 0.48), rgba(30, 91, 255, 0.32) 45%, transparent 75%)`,
               WebkitMask:
                 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
               WebkitMaskComposite: 'xor',

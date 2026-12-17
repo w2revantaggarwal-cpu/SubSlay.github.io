@@ -1,29 +1,31 @@
-/* SubSlayer Design Tokens — Color, Glass, Typography, and Motion Presets */
+/* SubSlayer Design Tokens — Obsidian Atelier & Bauhaus Ledger */
 
 :root {
   color-scheme: dark;
 
-  /* Core Dark Canvas & Surface Hierarchy */
-  --ss-bg: #070A14;
-  --ss-surface: #0B1020;
-  --ss-raised: #121A33;
+  /* Core Obsidian Canvas & Architectural Surfaces */
+  --ss-bg: #000000;
+  --ss-surface: #0B0C10;
+  --ss-raised: #13161E;
+  --ss-bone: #F4F3EE;
+  --ss-ink-dark: #08090B;
 
-  /* Glassmorphism Surfaces & Borders */
-  --ss-glass-surface: rgba(11, 16, 32, 0.72);
-  --ss-glass-raised: rgba(18, 26, 51, 0.78);
-  --ss-border-subtle: rgba(255, 255, 255, 0.08);
-  --ss-border-strong: rgba(255, 255, 255, 0.14);
+  /* Matte Obsidian Panels & Anodized Hairline Borders */
+  --ss-glass-surface: rgba(11, 12, 16, 0.94);
+  --ss-glass-raised: rgba(16, 18, 24, 0.97);
+  --ss-border-subtle: rgba(244, 243, 238, 0.14);
+  --ss-border-strong: rgba(244, 243, 238, 0.26);
 
-  /* Semantic & Brand Accents */
-  --ss-crimson: #FF2D55;
-  --ss-emerald: #10B981;
-  --ss-violet: #7C3AED;
-  --ss-amber: #F59E0B;
-  --ss-cyan: #22D3EE;
+  /* Bauhaus Primary Architectural Accents */
+  --ss-crimson: #D9381E;
+  --ss-emerald: #10D48E;
+  --ss-violet: #1E5BFF;
+  --ss-amber: #E3A018;
+  --ss-cyan: #38BDF8;
   --ss-magenta: #F472B6;
 
   /* Typography */
-  --ss-font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ss-font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ss-font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ss-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -46,7 +48,7 @@
   --spring-bouncy-stiffness: 500;
   --spring-bouncy-damping: 22;
 
-  /* Elevation Shadows */
-  --ss-shadow-card: 0 12px 32px -12px rgba(2, 4, 12, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --ss-shadow-overlay: 0 24px 64px -16px rgba(2, 4, 12, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  /* Architectural Elevation Shadows */
+  --ss-shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(244, 243, 238, 0.08);
+  --ss-shadow-overlay: 0 28px 68px -18px rgba(0, 0, 0, 0.96), 0 0 0 1px rgba(244, 243, 238, 0.16);
 }

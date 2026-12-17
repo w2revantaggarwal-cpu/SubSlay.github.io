@@ -30,7 +30,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div
       className={cn(
-        'glass-panel rounded-2xl px-6 py-12 flex flex-col items-center text-center',
+        'glass-panel rounded-none px-6 py-12 flex flex-col items-center text-center',
         className
       )}
     >
@@ -55,17 +55,17 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
                 ? undefined
                 : { duration: 4, repeat: Infinity, ease: 'easeInOut' }
             }
-            className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#121A33] border border-white/10 text-[#A78BFA] shadow-lg"
+            className="mb-4 flex h-14 w-14 items-center justify-center rounded-none bg-[#12151E] border border-white/20 text-[#1E5BFF]"
           >
             {icon}
           </motion.div>
         )
       )}
 
-      <h3 className="text-lg font-semibold text-white tracking-tight text-balance">
+      <h3 className="text-lg font-bold text-[#F4F3EE] tracking-tight text-balance">
         {title}
       </h3>
-      <p className="mt-2 max-w-md text-sm text-slate-400 leading-relaxed">
+      <p className="mt-2 max-w-md text-sm text-zinc-400 leading-relaxed">
         {description}
       </p>
 
@@ -74,7 +74,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           {pulseAction && !reducedMotion && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-xl bg-[#7C3AED]/30 blur-md animate-pulse"
+              className="pointer-events-none absolute -inset-1 rounded-none bg-[#1E5BFF]/25 blur-sm animate-pulse"
             />
           )}
           <Button

@@ -83,7 +83,7 @@ export const Modal: React.FC<ModalProps> = ({
             onClick={() => {
               if (!preventClose && isTopOverlay(overlayIdRef.current)) onClose();
             }}
-            className="fixed inset-0 bg-[#04060D]/80 backdrop-blur-md"
+            className="fixed inset-0 bg-[#050608]/82 backdrop-blur-md"
             aria-hidden="true"
           />
 
@@ -107,22 +107,22 @@ export const Modal: React.FC<ModalProps> = ({
             }
             transition={reducedMotion ? { duration: 0.12 } : SPRINGS.snappy}
             className={cn(
-              'relative z-10 w-full rounded-2xl glass-raised overflow-hidden focus:outline-none',
+              'relative z-10 w-full rounded-none glass-raised overflow-hidden focus:outline-none',
               'flex flex-col max-h-[90vh]',
               SIZE_CLASSES[size],
               className
             )}
           >
             {(title || !hideCloseButton) && (
-              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-white/[0.08]">
+              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-white/15">
                 <div className="min-w-0">
                   {title && (
-                    <h2 className="text-lg font-semibold text-white tracking-tight">
+                    <h2 className="text-lg font-bold text-[#F4F3EE] tracking-tight">
                       {title}
                     </h2>
                   )}
                   {description && (
-                    <p className="mt-1 text-sm text-slate-400">{description}</p>
+                    <p className="mt-1 text-xs text-zinc-400">{description}</p>
                   )}
                 </div>
 
@@ -132,7 +132,7 @@ export const Modal: React.FC<ModalProps> = ({
                     disabled={preventClose}
                     onClick={onClose}
                     aria-label="Close modal"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/[0.08] hover:text-white hover:scale-105 hover:rotate-90 active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] disabled:opacity-40 disabled:pointer-events-none shrink-0 cursor-pointer"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-none border border-white/15 text-zinc-400 hover:bg-[#F4F3EE] hover:text-[#08090B] hover:border-[#F4F3EE] active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5BFF] disabled:opacity-40 disabled:pointer-events-none shrink-0 cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -143,7 +143,7 @@ export const Modal: React.FC<ModalProps> = ({
             <div className="overflow-y-auto px-6 py-5 flex-1">{children}</div>
 
             {footer && (
-              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/[0.08] bg-[#0B1020]/50">
+              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/15 bg-[#08090B]">
                 {footer}
               </div>
             )}

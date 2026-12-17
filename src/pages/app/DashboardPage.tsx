@@ -108,16 +108,24 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Architectural Section Band */}
+      <div className="flex items-center gap-4">
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D9381E] whitespace-nowrap">
+          01 · Spend Telemetry
+        </span>
+        <div className="flex-1 h-px bg-white/15" />
+        <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400 whitespace-nowrap">
+          Live Portfolio Ledger
+        </span>
+      </div>
+
       {/* 6 Animated Stat Cards */}
       <section aria-label="Key spend metrics" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <StatCard
           label="Monthly Spend"
-          value={convertFromINR(metrics.monthlySpend, currency)}
+          value={metrics.monthlySpend}
           decimals={currency === 'INR' ? 0 : 2}
-          formatter={(v) => {
-            const inr = currency === 'INR' ? v : v / (convertFromINR(1, currency) || 1);
-            return formatCurrency(inr, currency);
-          }}
+          formatter={(inr) => formatCurrency(inr, currency)}
           sublabel={`${metrics.activeCount} active & trial plans`}
           icon={<Wallet className="h-4 w-4" />}
           tone="violet"
@@ -126,12 +134,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         <StatCard
           label="Annual Projection"
-          value={convertFromINR(metrics.annualSpend, currency)}
+          value={metrics.annualSpend}
           decimals={currency === 'INR' ? 0 : 2}
-          formatter={(v) => {
-            const inr = currency === 'INR' ? v : v / (convertFromINR(1, currency) || 1);
-            return formatCurrency(inr, currency);
-          }}
+          formatter={(inr) => formatCurrency(inr, currency)}
           sublabel="Normalized 12-month run rate"
           icon={<TrendingUp className="h-4 w-4" />}
           tone="cyan"
@@ -140,12 +145,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         <StatCard
           label="Vampire Drain / mo"
-          value={convertFromINR(metrics.vampireDrainMonthly, currency)}
+          value={metrics.vampireDrainMonthly}
           decimals={currency === 'INR' ? 0 : 2}
-          formatter={(v) => {
-            const inr = currency === 'INR' ? v : v / (convertFromINR(1, currency) || 1);
-            return formatCurrency(inr, currency);
-          }}
+          formatter={(inr) => formatCurrency(inr, currency)}
           sublabel={`${metrics.vampireCount} flagged subscriptions`}
           icon={<Flame className="h-4 w-4" />}
           tone="crimson"
@@ -154,12 +156,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         <StatCard
           label="Total Saved"
-          value={convertFromINR(metrics.totalSavedAllTime, currency)}
+          value={metrics.totalSavedAllTime}
           decimals={currency === 'INR' ? 0 : 2}
-          formatter={(v) => {
-            const inr = currency === 'INR' ? v : v / (convertFromINR(1, currency) || 1);
-            return formatCurrency(inr, currency);
-          }}
+          formatter={(inr) => formatCurrency(inr, currency)}
           sublabel={`${savingsHistory.length} slain subscription${savingsHistory.length === 1 ? '' : 's'}`}
           icon={<PiggyBank className="h-4 w-4" />}
           tone="emerald"
@@ -177,12 +176,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         <StatCard
           label="Upcoming 30d Renewals"
-          value={convertFromINR(metrics.upcoming30dTotal, currency)}
+          value={metrics.upcoming30dTotal}
           decimals={currency === 'INR' ? 0 : 2}
-          formatter={(v) => {
-            const inr = currency === 'INR' ? v : v / (convertFromINR(1, currency) || 1);
-            return formatCurrency(inr, currency);
-          }}
+          formatter={(inr) => formatCurrency(inr, currency)}
           sublabel={`${metrics.upcoming30dCount} charges due within 30 days`}
           icon={<CalendarClock className="h-4 w-4" />}
           tone="amber"
@@ -195,8 +191,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <Card className="lg:col-span-4 flex flex-col justify-between gap-5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-white">Vampire Score</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <h2 className="text-base font-bold text-[#F4F3EE]">Vampire Score</h2>
+              <p className="text-xs text-zinc-400 mt-0.5">
                 Proportion of recurring spend wasted
               </p>
             </div>
@@ -225,9 +221,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/[0.08] text-xs">
-            <span className="text-slate-400">Potential yearly recovery</span>
-            <span className="font-mono tabular-nums font-semibold text-[#34D399]">
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/15 text-xs">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+              Potential recovery
+            </span>
+            <span className="font-mono tabular-nums font-semibold text-[#3CE5A7]">
               {formatCurrency(metrics.vampireDrainMonthly * 12, currency)}/yr
             </span>
           </div>
@@ -236,24 +234,24 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <Card className="lg:col-span-8 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-bold text-[#F4F3EE]">
                 6-Month Spending Trend
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-zinc-400 mt-0.5">
                 {trendMode === 'leakage'
                   ? 'Total recurring spend vs. flagged vampire leakage'
                   : 'Current recurring spend vs. lean spend after slaying vampires'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center p-0.5 rounded-lg bg-[#0B1020] border border-white/10 text-xs">
+              <div className="inline-flex items-center p-0.5 rounded-none bg-[#08090B] border border-white/15 font-mono text-[11px] uppercase tracking-[0.08em]">
                 <button
                   type="button"
                   onClick={() => setTrendMode('leakage')}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 py-1 rounded-none font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     trendMode === 'leakage'
-                      ? 'bg-[#121A33] text-white'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#141720] text-[#F4F3EE]'
+                      : 'text-zinc-400 hover:text-[#F4F3EE]'
                   }`}
                 >
                   Leakage
@@ -261,24 +259,24 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setTrendMode('projected')}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 py-1 rounded-none font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     trendMode === 'projected'
-                      ? 'bg-[#121A33] text-[#34D399]'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#141720] text-[#3CE5A7]'
+                      : 'text-zinc-400 hover:text-[#F4F3EE]'
                   }`}
                 >
                   If Slain
                 </button>
               </div>
-              <div className="flex items-center gap-3 text-xs text-slate-300">
+              <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300">
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#7C3AED]" />
+                  <span className="h-2.5 w-2.5 rounded-none bg-[#1E5BFF]" />
                   Total Spend
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      trendMode === 'leakage' ? 'bg-[#FF2D55]' : 'bg-[#10B981]'
+                    className={`h-2.5 w-2.5 rounded-none ${
+                      trendMode === 'leakage' ? 'bg-[#D9381E]' : 'bg-[#10D48E]'
                     }`}
                   />
                   {trendMode === 'leakage' ? 'Vampire Drain' : 'After Slay'}
@@ -295,32 +293,32 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               >
                 <defs>
                   <linearGradient id="trend-total-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7C3AED" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#7C3AED" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#1E5BFF" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#1E5BFF" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="trend-vampire-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FF2D55" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#FF2D55" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#D9381E" stopOpacity={0.42} />
+                    <stop offset="100%" stopColor="#D9381E" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="trend-clean-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#10B981" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#10B981" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#10D48E" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#10D48E" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
-                  stroke="rgba(255,255,255,0.06)"
+                  stroke="rgba(244,243,238,0.06)"
                   strokeDasharray="3 3"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="month"
-                  stroke="#64748B"
-                  fontSize={12}
+                  stroke="#71717A"
+                  fontSize={11}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
-                  stroke="#64748B"
+                  stroke="#71717A"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
@@ -334,7 +332,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   }}
                 />
                 <RechartsTooltip
-                  cursor={{ stroke: 'rgba(34,211,238,0.35)', strokeWidth: 1 }}
+                  cursor={{ stroke: 'rgba(244,243,238,0.35)', strokeWidth: 1 }}
                   wrapperStyle={{
                     transition: reducedMotion
                       ? 'none'
@@ -348,17 +346,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       rawCleanINR: number;
                     };
                     return (
-                      <div className="glass-raised rounded-xl px-3.5 py-2.5 text-xs space-y-1 shadow-2xl">
-                        <p className="font-semibold text-white">{label}</p>
-                        <p className="text-[#C4B5FD] font-mono tabular-nums">
+                      <div className="glass-raised rounded-none px-3.5 py-2.5 text-xs space-y-1 shadow-2xl">
+                        <p className="font-semibold text-[#F4F3EE]">{label}</p>
+                        <p className="text-[#8BAEFF] font-mono tabular-nums">
                           Total: {formatCurrency(row.rawSpendINR, currency)}
                         </p>
                         {trendMode === 'leakage' ? (
-                          <p className="text-[#FF6B86] font-mono tabular-nums">
+                          <p className="text-[#FF8C7A] font-mono tabular-nums">
                             Vampire: {formatCurrency(row.rawVampireINR, currency)}
                           </p>
                         ) : (
-                          <p className="text-[#34D399] font-mono tabular-nums">
+                          <p className="text-[#3CE5A7] font-mono tabular-nums">
                             After Slay: {formatCurrency(row.rawCleanINR, currency)}
                           </p>
                         )}
@@ -369,24 +367,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <Area
                   type="monotone"
                   dataKey="spend"
-                  stroke="#7C3AED"
+                  stroke="#1E5BFF"
                   strokeWidth={2.5}
                   fill="url(#trend-total-grad)"
-                  isAnimationActive={!reducedMotion}
-                  animationDuration={700}
+                  isAnimationActive={false}
                 />
                 <Area
                   type="monotone"
                   dataKey={trendMode === 'leakage' ? 'vampireSpend' : 'cleanSpend'}
-                  stroke={trendMode === 'leakage' ? '#FF2D55' : '#10B981'}
+                  stroke={trendMode === 'leakage' ? '#D9381E' : '#10D48E'}
                   strokeWidth={2}
                   fill={
                     trendMode === 'leakage'
                       ? 'url(#trend-vampire-grad)'
                       : 'url(#trend-clean-grad)'
                   }
-                  isAnimationActive={!reducedMotion}
-                  animationDuration={850}
+                  isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -400,8 +396,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <Card className="lg:col-span-5 flex flex-col gap-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-white">Spend by Category</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <h2 className="text-base font-bold text-[#F4F3EE]">Spend by Category</h2>
+              <p className="text-xs text-zinc-400 mt-0.5">
                 Hover or click a category below to isolate its share
               </p>
             </div>
@@ -409,15 +405,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <button
                 type="button"
                 onClick={() => setPinnedCategory(null)}
-                className="text-xs text-[#22D3EE] hover:text-white transition-colors cursor-pointer shrink-0"
+                className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#38BDF8] hover:text-white transition-colors cursor-pointer shrink-0"
               >
-                Clear filter
+                Clear
               </button>
             )}
           </div>
 
           {categories.length === 0 ? (
-            <p className="py-12 text-center text-sm text-slate-400">
+            <p className="py-12 text-center text-sm text-zinc-400">
               No active category spend yet.
             </p>
           ) : (
@@ -431,15 +427,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       nameKey="category"
                       cx="50%"
                       cy="50%"
-                      innerRadius={56}
-                      outerRadius={84}
+                      innerRadius={58}
+                      outerRadius={88}
                       paddingAngle={3}
-                      isAnimationActive={!reducedMotion}
-                      label={({ name, percent }) =>
-                        (percent ?? 0) >= 0.06
-                          ? `${name} ${Math.round((percent ?? 0) * 100)}%`
-                          : ''
-                      }
+                      isAnimationActive={false}
                       labelLine={false}
                       onMouseEnter={(_data, index) => {
                         const cat = categories[index]?.category;
@@ -462,7 +453,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                             key={entry.category}
                             fill={entry.color}
                             fillOpacity={dimmed ? 0.22 : 0.95}
-                            stroke="rgba(7,10,20,0.9)"
+                            stroke="rgba(8,9,11,0.92)"
                             strokeWidth={2}
                             className="cursor-pointer"
                           />
@@ -478,9 +469,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                           count: number;
                         };
                         return (
-                          <div className="glass-raised rounded-xl px-3 py-2 text-xs shadow-xl">
-                            <p className="font-semibold text-white">{item.category}</p>
-                            <p className="font-mono tabular-nums text-slate-300 mt-0.5">
+                          <div className="glass-raised rounded-none px-3 py-2 text-xs shadow-xl">
+                            <p className="font-semibold text-[#F4F3EE]">{item.category}</p>
+                            <p className="font-mono tabular-nums text-zinc-300 mt-0.5">
                               {formatCurrency(item.amount, currency)}/mo · {item.count} plan
                               {item.count === 1 ? '' : 's'}
                             </p>
@@ -493,10 +484,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                 {/* Center Total */}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-[11px] text-slate-400">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
                     {activeCategory ?? 'Monthly'}
                   </span>
-                  <span className="font-mono tabular-nums text-sm font-bold text-white">
+                  <span className="font-[var(--ss-font-display)] tabular-nums text-base font-extrabold text-[#F4F3EE]">
                     {formatCurrency(
                       activeCategory
                         ? categories.find((c) => c.category === activeCategory)?.amount ??
@@ -508,7 +499,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/[0.08]">
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/15">
                 {categories.map((cat) => {
                   const isPinned = pinnedCategory === cat.category;
                   return (
@@ -522,22 +513,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                           prev === cat.category ? null : cat.category
                         )
                       }
-                      className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-all cursor-pointer border ${
+                      className={`flex items-center justify-between gap-2 rounded-none px-2.5 py-1.5 text-xs transition-all cursor-pointer border ${
                         isPinned
-                          ? 'border-[#7C3AED]/50 bg-[#7C3AED]/15 opacity-100'
+                          ? 'border-[#1E5BFF] bg-[#1E5BFF]/18 opacity-100'
                           : activeCategory && activeCategory !== cat.category
                             ? 'border-transparent opacity-40'
-                            : 'border-transparent opacity-100 bg-white/[0.03]'
+                            : 'border-white/10 opacity-100 bg-[#08090B] hover:border-white/25'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
+                          className="h-2.5 w-2.5 rounded-none shrink-0"
                           style={{ backgroundColor: cat.color }}
                         />
-                        <span className="truncate text-slate-200">{cat.category}</span>
+                        <span className="truncate text-zinc-200">{cat.category}</span>
                       </span>
-                      <span className="font-mono tabular-nums text-slate-400 shrink-0">
+                      <span className="font-mono tabular-nums text-zinc-400 shrink-0">
                         {formatCurrency(cat.amount, currency)}
                       </span>
                     </button>
@@ -551,15 +542,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* Upcoming Renewals (Next 30d) */}
         <Card className="lg:col-span-3 flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-white">Upcoming (30d)</h2>
-            <span className="font-mono tabular-nums text-xs text-slate-400">
+            <h2 className="text-base font-bold text-[#F4F3EE]">Upcoming (30d)</h2>
+            <span className="font-mono tabular-nums text-[11px] uppercase tracking-[0.12em] text-zinc-400">
               {upcomingRenewals.length} due
             </span>
           </div>
 
           <div className="space-y-2.5 overflow-y-auto max-h-[21rem] pr-1">
             {upcomingRenewals.length === 0 ? (
-              <p className="py-10 text-center text-xs text-slate-400">
+              <p className="py-10 text-center text-xs text-zinc-400">
                 No renewals scheduled in the next 30 days.
               </p>
             ) : (
@@ -575,19 +566,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     key={sub.id}
                     type="button"
                     onClick={() => onReviewSubscription(sub)}
-                    className="w-full text-left rounded-xl bg-[#0B1020]/70 hover:bg-[#121A33] border border-white/[0.07] hover:border-white/15 p-3 transition-colors cursor-pointer"
+                    className="w-full text-left rounded-none bg-[#08090B] hover:bg-[#12151E] border border-white/12 hover:border-white/30 p-3 transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-white truncate">
+                      <span className="text-sm font-semibold text-[#F4F3EE] truncate">
                         {sub.name}
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-semibold text-slate-200 shrink-0">
+                      <span className="font-mono tabular-nums text-xs font-semibold text-zinc-200 shrink-0">
                         {formatCurrency(sub.cost, currency)}
                       </span>
                     </div>
 
                     <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <span className="text-xs text-slate-400">
+                      <span className="font-mono text-[11px] text-zinc-400">
                         {formatShortDate(sub.nextBillingDate)} ·{' '}
                         {daysLeft === 0 ? 'Today' : `${daysLeft}d`}
                       </span>
@@ -608,8 +599,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <Card className="lg:col-span-4 flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-[#FF2D55]" />
-              <h2 className="text-base font-semibold text-white">Vampire Alerts</h2>
+              <ShieldAlert className="h-4 w-4 text-[#D9381E]" />
+              <h2 className="text-base font-bold text-[#F4F3EE]">Vampire Alerts</h2>
             </div>
             <Badge variant="crimson" className="font-mono tabular-nums">
               {vampireAlerts.length} active
@@ -619,7 +610,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="space-y-3 overflow-y-auto max-h-[21rem] pr-1">
             {vampireAlerts.length === 0 ? (
               <div className="py-8 text-center space-y-3">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-400">
                   No flagged vampires right now. Run a scan to check for hidden charges.
                 </p>
                 <Button size="sm" variant="outline" onClick={onOpenScan}>
@@ -630,16 +621,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               vampireAlerts.map((sub) => (
                 <div
                   key={sub.id}
-                  className="rounded-xl bg-[#FF2D55]/[0.07] border border-[#FF2D55]/25 p-3.5 space-y-3"
+                  className="rounded-none bg-[#D9381E]/10 border border-[#D9381E]/40 p-3.5 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-white truncate">
+                      <h3 className="text-sm font-bold text-[#F4F3EE] truncate">
                         {sub.name}
                       </h3>
-                      <p className="text-xs text-slate-400 mt-0.5">
+                      <p className="text-xs text-zinc-400 mt-0.5">
                         {sub.category} ·{' '}
-                        <span className="font-mono tabular-nums text-[#FF6B86]">
+                        <span className="font-mono tabular-nums text-[#FF8C7A]">
                           {formatCurrency(
                             getMonthlyCostINR(sub.cost, sub.billingCycle),
                             currency
@@ -648,10 +639,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         </span>
                       </p>
                     </div>
-                    <AlertTriangle className="h-4 w-4 text-[#FF6B86] shrink-0" />
+                    <AlertTriangle className="h-4 w-4 text-[#FF8C7A] shrink-0" />
                   </div>
 
-                  <ul className="space-y-1 text-xs text-slate-300">
+                  <ul className="space-y-1 text-xs text-zinc-300">
                     {sub.vampireReasons.map((reason) => (
                       <li key={reason}>· {reason}</li>
                     ))}

@@ -1,7 +1,9 @@
-import React, { useMemo, useState, useEffect } from 'react';
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import {
+  ArrowDown,
+  ArrowLeft,
   ArrowRight,
   BellRing,
   Check,
@@ -10,31 +12,35 @@ import {
   Flame,
   Layers,
   Lock,
+  Menu,
   PiggyBank,
   Radar,
   RotateCcw,
   ShieldAlert,
   Skull,
-  Sparkles,
   TrendingDown,
-  Zap,
+  Volume2,
+  VolumeX,
+  X,
 } from 'lucide-react';
-import { Area, AreaChart, ResponsiveContainer } from 'recharts';
-import { useCountUp, useReducedMotion, useRipple } from '@/src/hooks';
-import { DURATIONS, EASINGS, SPRINGS } from '@/src/lib/motion';
+import { useCountUp, useReducedMotion } from '@/src/hooks';
+import { DURATIONS, EASINGS } from '@/src/lib/motion';
+import { soundEngine } from '@/src/utils/sound';
 import { SubSlayerLogo } from '@/src/components/SubSlayerLogo';
-import { Badge, Button, Card, ProgressRing, StatCard } from '@/src/components/ui';
-import { RippleLayer } from '@/src/components/ui/RippleLayer';
+import { Hero3DCanvas } from '@/src/components/Hero3DCanvas';
+import { ProgressRing } from '@/src/components/ui';
+
+export type PricingTier = 'free' | 'plus' | 'pro';
 
 interface LandingPageProps {
-  onLaunchApp: () => void;
+  onLaunchApp: (plan?: PricingTier) => void;
   onOpenSandbox: () => void;
 }
 
-const SECTIONS = [
+const NAV_LINKS = [
   { id: 'problem', label: 'The Leak' },
-  { id: 'how-it-works', label: 'How It Works' },
-  { id: 'features', label: 'Features' },
+  { id: 'chapters', label: 'Chapters' },
+  { id: 'tooling', label: 'Tooling' },
   { id: 'pricing', label: 'Pricing' },
 ] as const;
 
@@ -48,177 +54,208 @@ const BASE_HEALTHY_MONTHLY = 1879;
 
 const PROBLEM_STATS = [
   {
+    code: '01',
     label: 'Avg. forgotten spend / yr',
     value: 14800,
     prefix: '₹',
     sublabel: 'Silent auto-renewals & dormant trials',
-    tone: 'crimson' as const,
+    accent: '#D9381E',
     icon: <Flame className="h-4 w-4" />,
   },
   {
+    code: '02',
     label: 'Unused memberships',
     value: 38,
     suffix: '%',
     sublabel: 'Of paid subscriptions untouched in 30d',
-    tone: 'amber' as const,
+    accent: '#D99B1C',
     icon: <ShieldAlert className="h-4 w-4" />,
   },
   {
+    code: '03',
     label: 'Silent price hikes',
     value: 3,
     suffix: 'x',
     sublabel: 'More frequent mid-year plan increases',
-    tone: 'violet' as const,
+    accent: '#1E5BFF',
     icon: <TrendingDown className="h-4 w-4" />,
   },
   {
+    code: '04',
     label: 'Average annual recovery',
     value: 18450,
     prefix: '₹',
     sublabel: 'Reclaimed after first vampire sweep',
-    tone: 'emerald' as const,
+    accent: '#10D48E',
     icon: <PiggyBank className="h-4 w-4" />,
+  },
+] as const;
+
+interface ChapterSpec {
+  id: string;
+  num: string;
+  short: string;
+  title: string;
+  phonetic: string;
+  bg: string;
+  inkClass: string;
+  mutedClass: string;
+  borderClass: string;
+  lead: string;
+  summary: string;
+  metricLabel: string;
+  metricValue: string;
+}
+
+const CHAPTERS: ChapterSpec[] = [
+  {
+    id: 'radar',
+    num: '01',
+    short: 'RADAR',
+    title: 'Vampire Radar',
+    phonetic: '/ ˈreɪdɑːr /',
+    bg: '#C9331B',
+    inkClass: 'text-[#F4F3EE]',
+    mutedClass: 'text-[#F4F3EE]/85',
+    borderClass: 'border-[#F4F3EE]/30',
+    lead: '01 — SURFACE EVERY DORMANT DRAIN',
+    summary:
+      'A 4-second sequential sweep inspects usage cadence, overlapping bundles, and billing creep—isolating quiet drains before the next cycle hits.',
+    metricLabel: 'Average leaks surfaced per audit',
+    metricValue: '3–5 services',
+  },
+  {
+    id: 'exposure',
+    num: '02',
+    short: 'INDEX',
+    title: 'Exposure Index',
+    phonetic: '/ ˈskɔːrɪŋ /',
+    bg: '#144ED8',
+    inkClass: 'text-[#F4F3EE]',
+    mutedClass: 'text-[#F4F3EE]/85',
+    borderClass: 'border-[#F4F3EE]/30',
+    lead: '02 — QUANTIFY YOUR WASTE RATIO',
+    summary:
+      'Every recurring plan is scored 0–100 on inactivity, stealth price increases, and approaching trial deadlines so you tackle highest-impact leaks first.',
+    metricLabel: 'Typical initial household waste index',
+    metricValue: '78 / 100',
+  },
+  {
+    id: 'slay',
+    num: '03',
+    short: 'SLAY',
+    title: '4-Step Slay',
+    phonetic: '/ ˈsleɪɪŋ /',
+    bg: '#D99B1C',
+    inkClass: 'text-[#08090B]',
+    mutedClass: 'text-[#08090B]/80',
+    borderClass: 'border-[#08090B]/25',
+    lead: '03 — GUIDED CANCELLATION & UNDO SAFETY',
+    summary:
+      'Move cleanly through Confirm, Log Reason, Revoke Token, and Saved—with pause/resume fallback and one-click undo if you change your mind.',
+    metricLabel: 'Instant annual reclaim on Cult.fit alone',
+    metricValue: '₹18,000 / yr',
+  },
+  {
+    id: 'vault',
+    num: '04',
+    short: 'VAULT',
+    title: 'Reclaimed Ledger',
+    phonetic: '/ ˈvɔːlt /',
+    bg: '#09744F',
+    inkClass: 'text-[#F4F3EE]',
+    mutedClass: 'text-[#F4F3EE]/85',
+    borderClass: 'border-[#F4F3EE]/30',
+    lead: '04 — PRIVATE MULTI-CURRENCY COMMAND',
+    summary:
+      'Track lifetime reclaimed cash across INR, USD, and EUR inside a local-first workspace—zero credential harvesting, zero success fees.',
+    metricLabel: 'Supported live currency ledgers',
+    metricValue: 'INR · USD · EUR',
   },
 ];
 
-const HOW_STEPS = [
+const CORE_ENGINES = [
   {
     num: '01',
-    title: 'Connect or log recurring bills in seconds',
-    description:
-      'Import your active services or run a 4-second Vampire Scan to surface forgotten cloud backups, dormant gym passes, and expiring free trials.',
-    accent: 'text-[#22D3EE] border-[#22D3EE]/30 bg-[#22D3EE]/10',
+    title: 'Vampire Risk Score',
+    description: 'Live 0–100 waste index showing exact monthly exposure at a glance.',
+    icon: <Flame className="h-4 w-4" />,
+    accent: '#D9381E',
+    shape: 'circle' as const,
   },
   {
     num: '02',
-    title: 'Spot vampire drains before the next charge',
-    description:
-      'Our detection engine scores every subscription by inactivity, stealth price hikes, and trial conversion windows—ranking highest-impact leaks first.',
-    accent: 'text-[#FF6B86] border-[#FF2D55]/30 bg-[#FF2D55]/10',
+    title: 'Trial Countdown Alerts',
+    description: 'Ochre warnings 72 hours before a free trial converts into full billing.',
+    icon: <BellRing className="h-4 w-4" />,
+    accent: '#D99B1C',
+    shape: 'square' as const,
   },
   {
     num: '03',
-    title: 'Slay with one guided flow & track real savings',
-    description:
-      'Execute clean cancellations with instant annualized savings tracking, undo protection, and pause/resume controls whenever you need a break.',
-    accent: 'text-[#34D399] border-[#10B981]/30 bg-[#10B981]/10',
-  },
-];
-
-const FEATURES = [
-  {
-    title: 'Vampire Radar Scan',
-    description: '4-second sequential sweep that surfaces dormant tools and duplicate bundles.',
-    icon: <Radar className="h-5 w-5 text-[#FF6B86]" />,
-  },
-  {
-    title: 'Vampire Risk Score',
-    description: 'Live 0–100 waste index showing exact monthly exposure at a glance.',
-    icon: <Flame className="h-5 w-5 text-[#F59E0B]" />,
-  },
-  {
-    title: '4-Step Slay Machine',
-    description: 'Confirm, log reason, revoke, and celebrate with instant undo safety.',
-    icon: <Skull className="h-5 w-5 text-[#FF2D55]" />,
-  },
-  {
-    title: 'Trial Countdown Alerts',
-    description: 'Amber warnings 72 hours before a free trial converts into full billing.',
-    icon: <BellRing className="h-5 w-5 text-[#FBBF24]" />,
-  },
-  {
     title: 'Multi-Currency Engine',
     description: 'Switch instantly between INR, USD, and EUR across every metric and chart.',
-    icon: <CreditCard className="h-5 w-5 text-[#22D3EE]" />,
+    icon: <CreditCard className="h-4 w-4" />,
+    accent: '#144ED8',
+    shape: 'arc' as const,
   },
   {
-    title: 'Saved Views & Bulk Actions',
+    num: '04',
+    title: 'Saved Views & Bulk Slay',
     description: 'One-click filters for Vampires, Trials Ending, or custom bulk cleanups.',
-    icon: <Layers className="h-5 w-5 text-[#A78BFA]" />,
+    icon: <Layers className="h-4 w-4" />,
+    accent: '#08090B',
+    shape: 'square' as const,
   },
   {
+    num: '05',
     title: 'Price Hike Sparklines',
     description: 'Visual price history on every subscription so vendor creeps never hide.',
-    icon: <Eye className="h-5 w-5 text-[#F472B6]" />,
+    icon: <Eye className="h-4 w-4" />,
+    accent: '#D9381E',
+    shape: 'arc' as const,
   },
   {
+    num: '06',
     title: 'Local-First Privacy',
     description: 'Schema-validated browser persistence with zero credential harvesting.',
-    icon: <Lock className="h-5 w-5 text-[#34D399]" />,
+    icon: <Lock className="h-4 w-4" />,
+    accent: '#09744F',
+    shape: 'circle' as const,
   },
-];
+] as const;
 
 const MARQUEE_SIGNALS = [
-  { name: 'Adobe Creative Cloud', price: '₹4,000/mo', tag: 'Price hike', tone: '#FF2D55' },
-  { name: 'Cult.fit Gym', price: '₹1,500/mo', tag: '38d idle', tone: '#FF2D55' },
-  { name: 'Netflix', price: '₹649/mo', tag: 'Active', tone: '#7C3AED' },
-  { name: 'Language Trial Plus', price: '₹299/mo', tag: 'Trial 2d left', tone: '#F59E0B' },
-  { name: 'Canva Pro', price: '₹500/mo', tag: 'Active', tone: '#22D3EE' },
-  { name: 'Digital News Bundle', price: '₹199/mo', tag: '35d idle', tone: '#FF2D55' },
-  { name: 'Spotify', price: '₹179/mo', tag: 'Active', tone: '#10B981' },
-  { name: 'iCloud+ 50GB', price: '₹75/mo', tag: 'Active', tone: '#A78BFA' },
+  { name: 'Adobe Creative Cloud', price: '₹4,000/mo', tag: 'Price hike', tone: '#D9381E' },
+  { name: 'Cult.fit Gym', price: '₹1,500/mo', tag: '38d idle', tone: '#D9381E' },
+  { name: 'Netflix', price: '₹649/mo', tag: 'Active', tone: '#1E5BFF' },
+  { name: 'Language Trial Plus', price: '₹299/mo', tag: 'Trial 2d left', tone: '#D99B1C' },
+  { name: 'Canva Pro', price: '₹500/mo', tag: 'Active', tone: '#0284C7' },
+  { name: 'Digital News Bundle', price: '₹199/mo', tag: '35d idle', tone: '#D9381E' },
+  { name: 'Spotify', price: '₹179/mo', tag: 'Active', tone: '#09744F' },
+  { name: 'iCloud+ 50GB', price: '₹75/mo', tag: 'Active', tone: '#1E5BFF' },
 ] as const;
 
 const MINI_SLAY_STEPS = ['Confirm', 'Log Reason', 'Revoke Token', 'Saved!'] as const;
 
-interface TiltFeatureCardProps {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  reducedMotion: boolean;
-}
+const RADAR_DEMO_TARGETS = [
+  { name: 'Adobe Creative Cloud', price: '₹4,000/mo', flag: 'Price hike +₹500' },
+  { name: 'Cult.fit Gym', price: '₹1,500/mo', flag: '38d idle' },
+  { name: 'Language Trial Plus', price: '₹299/mo', flag: 'Trial ends in 2d' },
+] as const;
 
-const TiltFeatureCard: React.FC<TiltFeatureCardProps> = ({
-  title,
-  description,
-  icon,
-  reducedMotion,
+const StatCountNumber: React.FC<{ value: number; prefix?: string; suffix?: string }> = ({
+  value,
+  prefix = '',
+  suffix = '',
 }) => {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const [pinged, setPinged] = useState(false);
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -py * 5.2, ry: px * 5.2 });
-  };
-
+  const animated = useCountUp(value, { duration: 1000 });
   return (
-    <motion.div
-      onMouseMove={handleMove}
-      onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-      whileTap={reducedMotion ? undefined : { scale: 0.985 }}
-      onClick={() => {
-        if (reducedMotion) return;
-        setPinged(true);
-        window.setTimeout(() => setPinged(false), 380);
-      }}
-      style={
-        reducedMotion
-          ? undefined
-          : {
-              transform: `perspective(850px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-              transition: 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }
-      }
-      className="h-full"
-    >
-      <Card interactive className="group/feat h-full flex flex-col gap-3 cursor-pointer">
-        <div className="relative z-10 flex items-center justify-between">
-          <motion.div
-            animate={pinged && !reducedMotion ? { scale: [1, 1.2, 1], rotate: [0, -10, 6, 0] } : undefined}
-            transition={{ duration: 0.35 }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#121A33] border border-white/10 transition-transform duration-200 group-hover/feat:scale-110 group-hover/feat:-rotate-6"
-          >
-            {icon}
-          </motion.div>
-        </div>
-        <h3 className="relative z-10 text-base font-semibold text-white">{title}</h3>
-        <p className="relative z-10 text-sm text-slate-400 leading-relaxed">{description}</p>
-      </Card>
-    </motion.div>
+    <span className="tabular-nums">
+      {prefix}
+      {Math.round(animated).toLocaleString('en-IN')}
+      {suffix}
+    </span>
   );
 };
 
@@ -227,1226 +264,1353 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenSandbox,
 }) => {
   const reducedMotion = useReducedMotion();
-  const { ripples, triggerRipple } = useRipple();
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('problem');
-  const [activeHowStep, setActiveHowStep] = useState(0);
-  const [annualBilling, setAnnualBilling] = useState(false);
 
-  // Playful interactive Hero Spend Snapshot state
+  // Interactive Hero Vampire Slay State
   const [slainPreviewIds, setSlainPreviewIds] = useState<string[]>([]);
-  const [previewTilt, setPreviewTilt] = useState({ rx: 0, ry: 0 });
+  const [lastInteractedBlock, setLastInteractedBlock] = useState<string>('ALL MODULES ARMED');
 
-  // Interactive Leak Estimator state
-  const [estSubsCount, setEstSubsCount] = useState(9);
-  const [includeTrials, setIncludeTrials] = useState(true);
-
-  // Interactive micro-demo states in How It Works & Bento Features
-  const [radarPingCount, setRadarPingCount] = useState(0);
-  const [step3Slain, setStep3Slain] = useState(false);
-  const [bentoPulseCount, setBentoPulseCount] = useState(1);
-  const [bentoSlayStep, setBentoSlayStep] = useState(0);
-
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
-  });
-  const heroParallaxY = useTransform(scrollYProgress, [0, 0.25], [0, -24]);
+  // Sound FX state synced globally with soundEngine
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => soundEngine.isEnabled());
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 24);
-
-      for (let i = SECTIONS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(SECTIONS[i].id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 180) {
-            setActiveSection(SECTIONS[i].id);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return soundEngine.subscribe(setSoundEnabled);
   }, []);
 
+  // Scroll Progress (0..1) for 3D Canvas Choreography & WamosAir Live Counter
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 });
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    const unsub = scrollYProgress.on('change', (v) => {
+      setScrollPct(v);
+    });
+    return () => unsub();
+  }, [scrollYProgress]);
+
+  // Interactive Leak Estimator
+  const [activeSubs, setActiveSubs] = useState(9);
+  const [includeForgottenTrials, setIncludeForgottenTrials] = useState(true);
+  const [includePriceCreep, setIncludePriceCreep] = useState(true);
+
+  // Interactive Der Baukasten / CCUS Chapter Drawer State
+  const [activeChapterIdx, setActiveChapterIdx] = useState(0);
+  const [chapterDir, setChapterDir] = useState<1 | -1>(1);
+  const [chapterRadarPinged, setChapterRadarPinged] = useState(false);
+
+  const selectChapter = (nextIdx: number) => {
+    const normalized = ((nextIdx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
+    setChapterDir(normalized >= activeChapterIdx ? 1 : -1);
+    setActiveChapterIdx(normalized);
+  };
+
+  // Interactive Bone Tooling Bench States
+  const [radarScanningIdx, setRadarScanningIdx] = useState<number | null>(null);
+  const [miniSlayStep, setMiniSlayStep] = useState(0);
+
+  // Pricing Billing Cycle
+  const [yearlyBilling, setYearlyBilling] = useState(false);
+
+  const toggleSound = () => {
+    soundEngine.toggle();
+  };
+
+  const chapterCultSlain = slainPreviewIds.includes('cultfit');
+  const liveExposureScore = Math.max(0, 78 - slainPreviewIds.length * 26);
+
+  const monthlySpend = useMemo(() => {
+    const activeVampireSum = PREVIEW_VAMPIRES.filter((v) => !slainPreviewIds.includes(v.id)).reduce(
+      (sum, v) => sum + v.cost,
+      0
+    );
+    return BASE_HEALTHY_MONTHLY + activeVampireSum;
+  }, [slainPreviewIds]);
+
+  const savedAnnualPreview = useMemo(() => {
+    return PREVIEW_VAMPIRES.filter((v) => slainPreviewIds.includes(v.id)).reduce(
+      (sum, v) => sum + v.cost * 12,
+      0
+    );
+  }, [slainPreviewIds]);
+
+  const remainingVampires = PREVIEW_VAMPIRES.length - slainPreviewIds.length;
+  const allThreeSlain = slainPreviewIds.length === PREVIEW_VAMPIRES.length;
+
+  const estimatedAnnualWaste = useMemo(() => {
+    const baseWaste = activeSubs * 1950;
+    const trialWaste = includeForgottenTrials ? 4200 : 0;
+    const hikeWaste = includePriceCreep ? 2400 : 0;
+    return baseWaste + trialWaste + hikeWaste;
+  }, [activeSubs, includeForgottenTrials, includePriceCreep]);
+
+  const animatedHeroSpend = useCountUp(monthlySpend, { duration: 500 });
+  const animatedEstimatorWaste = useCountUp(estimatedAnnualWaste, { duration: 450 });
+
+  const togglePreviewSlay = (id: string) => {
+    setSlainPreviewIds((prev) => {
+      const exists = prev.includes(id);
+      const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
+      if (!exists) {
+        soundEngine.playSlay();
+        if (next.length === PREVIEW_VAMPIRES.length && !reducedMotion) {
+          confetti({
+            particleCount: 55,
+            spread: 68,
+            origin: { y: 0.35, x: 0.8 },
+            colors: ['#10D48E', '#1E5BFF', '#D9381E', '#E3A018'],
+          });
+        }
+      } else {
+        soundEngine.playClick();
+      }
+      return next;
+    });
+  };
+
   const scrollToSection = (id: string) => {
+    soundEngine.playClick();
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
   };
 
-  // Hero snapshot live calculations
-  const activePreviewVampires = PREVIEW_VAMPIRES.filter(
-    (v) => !slainPreviewIds.includes(v.id)
-  );
-  const remainingVampireSpend = activePreviewVampires.reduce(
-    (sum, v) => sum + v.cost,
-    0
-  );
-  const previewMonthlyBurn = BASE_HEALTHY_MONTHLY + remainingVampireSpend;
-  const previewRecoverableYearly = remainingVampireSpend * 12;
-  const previewSavedYearly = slainPreviewIds.reduce((sum, id) => {
-    const found = PREVIEW_VAMPIRES.find((v) => v.id === id);
-    return sum + (found ? found.cost * 12 : 0);
-  }, 0);
-  const previewScore =
-    previewMonthlyBurn > 0
-      ? Math.round(
-          (remainingVampireSpend / previewMonthlyBurn) * 55 +
-            (activePreviewVampires.length / 8) * 35
-        )
-      : 0;
+  const triggerRadarSweep = () => {
+    soundEngine.playPing();
+    setRadarScanningIdx(0);
+    window.setTimeout(() => setRadarScanningIdx(1), 280);
+    window.setTimeout(() => setRadarScanningIdx(2), 560);
+    window.setTimeout(() => setRadarScanningIdx(null), 1300);
+  };
 
-  const previewSparkData = useMemo(() => {
-    const base = [9200, 8900, 9650, 8400, 7950];
-    const reductionRatio =
-      previewMonthlyBurn / (BASE_HEALTHY_MONTHLY + 1500 + 4000 + 199);
-    const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months.map((m, idx) => ({
-      m,
-      v: idx === 5 ? previewMonthlyBurn : Math.round(base[idx] * (0.55 + reductionRatio * 0.45)),
-    }));
-  }, [previewMonthlyBurn]);
-
-  const togglePreviewVampire = (id: string) => {
-    setSlainPreviewIds((prev) => {
-      const exists = prev.includes(id);
-      const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
-      if (!exists && next.length === PREVIEW_VAMPIRES.length && !reducedMotion) {
-        confetti({
-          particleCount: 42,
-          spread: 60,
-          origin: { y: 0.45, x: 0.72 },
-          colors: ['#10B981', '#22D3EE', '#7C3AED'],
-        });
+  const advanceMiniSlay = () => {
+    if (miniSlayStep < MINI_SLAY_STEPS.length - 1) {
+      const next = miniSlayStep + 1;
+      setMiniSlayStep(next);
+      if (next === MINI_SLAY_STEPS.length - 1) {
+        soundEngine.playSlay();
+        if (!reducedMotion) {
+          confetti({
+            particleCount: 40,
+            spread: 55,
+            origin: { y: 0.68 },
+            colors: ['#10D48E', '#1E5BFF', '#F4F3EE'],
+          });
+        }
+      } else {
+        soundEngine.playClick();
       }
-      return next;
-    });
+    } else {
+      soundEngine.playClick();
+      setMiniSlayStep(0);
+    }
   };
 
-  // Leak Estimator calculations
-  const estimatedMonthlyLeak = Math.round(
-    estSubsCount * 420 * (includeTrials ? 1.22 : 1)
-  );
-  const estimatedAnnualRecovery = estimatedMonthlyLeak * 12;
-  const animatedLeakMonthly = useCountUp(estimatedMonthlyLeak, { duration: 320 });
-  const animatedLeakAnnual = useCountUp(estimatedAnnualRecovery, { duration: 320 });
-
-  const heroContainerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: reducedMotion
-        ? { duration: DURATIONS.short }
-        : { staggerChildren: 0.09, delayChildren: 0.04 },
-    },
-  };
-
-  const heroItemVariants = {
-    hidden: reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: DURATIONS.medium, ease: EASINGS.decelerate },
-    },
-  };
+  const activeChapter = CHAPTERS[activeChapterIdx];
+  const scrollPctDisplay = String(Math.min(100, Math.round(scrollPct * 100))).padStart(2, '0');
 
   return (
-    <div className="relative z-10 min-h-screen text-slate-100">
-      {/* Top Scroll-Progress Bar */}
+    <div className="relative bg-black text-[#F4F3EE] selection:bg-[#1E5BFF]/40 selection:text-white">
+      {/* Live Scroll Progress Top Line */}
       <motion.div
-        aria-hidden="true"
-        style={{ scaleX: reducedMotion ? scrollYProgress : scaleX, transformOrigin: '0% 50%' }}
-        className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-gradient-to-r from-[#FF2D55] via-[#7C3AED] to-[#10B981]"
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[2px] bg-[#D9381E] origin-left z-50 pointer-events-none"
       />
 
-      {/* Fixed 3-Zone Navbar */}
-      <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-200 ${
-          scrolled
-            ? 'bg-[#070A14]/85 backdrop-blur-xl border-b border-white/[0.08]'
-            : 'bg-transparent border-b border-transparent'
-        }`}
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
+      {/* Interactive 3D WebGL Sculpture Stage (Pitch Black + Floating Extruded Blocks -> Totem) */}
+      <Hero3DCanvas
+        scrollProgress={scrollPct}
+        slainCount={slainPreviewIds.length}
+        activeChapterIdx={activeChapterIdx}
+        onBlockInteract={(blockName) => setLastInteractedBlock(`${blockName.toUpperCase()} · PULSED`)}
+      />
+
+      {/* Strict 3-Zone Architectural Header (Solid black/92 — NO backdrop-blur over WebGL) */}
+      <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-black/94 border-b border-white/12">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12 gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setMobileMenuOpen(false);
               window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
             }}
-            className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] rounded-lg px-1"
+            className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5BFF] cursor-pointer shrink-0"
           >
             <SubSlayerLogo size="sm" />
-          </a>
+          </button>
 
           <nav
-            aria-label="Primary sections"
-            className="hidden md:flex items-center gap-4 text-sm font-medium"
+            className="hidden md:flex items-center gap-7 lg:gap-10"
+            aria-label="Primary landing navigation"
           >
-            {SECTIONS.map((sec) => {
-              const isActive = activeSection === sec.id;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={(e) => {
-                    triggerRipple(e);
-                    scrollToSection(sec.id);
-                  }}
-                  className={`relative overflow-hidden whitespace-nowrap shrink-0 transition-all cursor-pointer px-2.5 py-1.5 rounded-lg border-b-2 hover:-translate-y-[1px] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
-                    isActive
-                      ? 'text-white border-[#7C3AED]'
-                      : 'text-slate-400 border-transparent hover:text-white'
-                  }`}
-                >
-                  <RippleLayer ripples={ripples} colorClassName="bg-white/15" />
-                  <span className="relative z-10">{sec.label}</span>
-                </button>
-              );
-            })}
+            {NAV_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className="text-xs font-mono uppercase tracking-[0.16em] text-zinc-400 hover:text-[#F4F3EE] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
-          <div className="shrink-0">
-            <Button
-              size="sm"
-              variant="primary"
-              magnetic
-              rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-              onClick={onLaunchApp}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onOpenSandbox();
+              }}
+              className="hidden lg:inline-flex items-center text-xs font-mono uppercase tracking-[0.15em] text-zinc-400 hover:text-[#F4F3EE] transition-colors whitespace-nowrap cursor-pointer"
             >
-              Launch SubSlayer
-            </Button>
+              UI Sandbox
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playPing();
+                onLaunchApp();
+              }}
+              className="inline-flex items-center gap-2 bg-[#F4F3EE] text-[#08090B] hover:bg-white px-3.5 sm:px-4 py-2 text-xs font-mono font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Launch App</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => {
+                soundEngine.playClick();
+                setMobileMenuOpen((prev) => !prev);
+              }}
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center border border-white/25 bg-black text-[#F4F3EE] hover:border-white transition-colors cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
+
+        {/* Architectural Mobile Drawer Menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: reducedMotion ? 0 : DURATIONS.micro }}
+              className="md:hidden border-b border-white/15 bg-black px-5 py-5 space-y-2"
+            >
+              {NAV_LINKS.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    scrollToSection(item.id);
+                  }}
+                  className="w-full flex items-center justify-between py-2.5 border-b border-white/10 font-mono text-xs uppercase tracking-[0.18em] text-[#F4F3EE] cursor-pointer"
+                >
+                  <span>0{idx + 1} · {item.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  soundEngine.playClick();
+                  onOpenSandbox();
+                }}
+                className="w-full flex items-center justify-between py-2.5 border-b border-white/10 font-mono text-xs uppercase tracking-[0.18em] text-[#38BDF8] cursor-pointer"
+              >
+                <span>UI Primitive Sandbox</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleSound}
+                className="w-full flex items-center justify-between pt-2 font-mono text-xs uppercase tracking-[0.18em] text-zinc-400 cursor-pointer"
+              >
+                <span>Audio Micro-FX</span>
+                <span className={soundEnabled ? 'text-[#10D48E]' : 'text-zinc-400'}>
+                  {soundEnabled ? 'ON' : 'OFF'}
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
-      {/* Hero Section with Architectural Grid Backdrop, Staged Entrance & Interactive Preview */}
-      <section id="top" className="relative pt-28 pb-14 sm:pt-34 sm:pb-16 px-4 sm:px-6 overflow-hidden">
-        {/* Vercel/Linear-inspired radial-masked architectural grid */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-arch-grid opacity-75"
-          style={{
-            WebkitMaskImage:
-              'radial-gradient(ellipse 75% 65% at 50% 30%, #000 30%, transparent 100%)',
-            maskImage:
-              'radial-gradient(ellipse 75% 65% at 50% 30%, #000 30%, transparent 100%)',
-          }}
-        />
-
-        <div className="relative z-10 mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <motion.div
-            variants={heroContainerVariants}
-            initial="hidden"
-            animate="visible"
-            className="lg:col-span-6 space-y-6"
-          >
-            <motion.div variants={heroItemVariants}>
-              <Badge variant="violet" size="md" icon={<Sparkles className="h-3.5 w-3.5" />}>
-                Now in early access
-              </Badge>
-            </motion.div>
-
-            <motion.h1
-              variants={heroItemVariants}
-              className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-white leading-[1.08] text-balance"
-            >
-              Stop <span className="text-gradient-vampire">vampire subscriptions</span> from bleeding your bank account.
-            </motion.h1>
-
-            <motion.p
-              variants={heroItemVariants}
-              className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl"
-            >
-              Audit every recurring plan, spot dormant charges and sneaky price hikes in seconds, and slay unwanted renewals with instant savings tracking.
-            </motion.p>
-
-            <motion.div
-              variants={heroItemVariants}
-              className="flex flex-wrap items-center gap-3.5 pt-2"
-            >
-              <Button
-                size="lg"
-                variant="primary"
-                magnetic
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-                onClick={onLaunchApp}
-              >
-                Launch SubSlayer
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={() => scrollToSection('how-it-works')}
-              >
-                See how it works
-              </Button>
-            </motion.div>
-          </motion.div>
-
-          {/* Right-side interactive preview card with tilt & parallax */}
-          <motion.div
-            style={reducedMotion ? undefined : { y: heroParallaxY }}
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: DURATIONS.long,
-              delay: reducedMotion ? 0 : 0.16,
-              ease: EASINGS.decelerate,
-            }}
-            className="lg:col-span-6"
-            onMouseMove={(e) => {
-              if (reducedMotion) return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              const px = (e.clientX - rect.left) / rect.width - 0.5;
-              const py = (e.clientY - rect.top) / rect.height - 0.5;
-              setPreviewTilt({ rx: -py * 4, ry: px * 4 });
-            }}
-            onMouseLeave={() => setPreviewTilt({ rx: 0, ry: 0 })}
-          >
-            <div
-              style={
-                reducedMotion
-                  ? undefined
-                  : {
-                      transform: `perspective(1000px) rotateX(${previewTilt.rx}deg) rotateY(${previewTilt.ry}deg)`,
-                      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
-                    }
-              }
-            >
-              <Card raised spotlight className="p-5 sm:p-6 space-y-5 border-white/15">
-                <div className="relative z-10 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs text-slate-400">Interactive Preview · Click a vampire to test-slay</p>
-                    <p className="text-base font-semibold text-white">
-                      Monthly Recurring Audit
-                    </p>
-                  </div>
-                  <Badge
-                    variant={activePreviewVampires.length === 0 ? 'emerald' : 'crimson'}
-                    icon={
-                      activePreviewVampires.length === 0 ? (
-                        <Check className="h-3 w-3" />
-                      ) : (
-                        <ShieldAlert className="h-3 w-3" />
-                      )
-                    }
-                  >
-                    {activePreviewVampires.length === 0
-                      ? 'All Vampires Slain'
-                      : `${activePreviewVampires.length} Vampire${activePreviewVampires.length === 1 ? '' : 's'} Flagged`}
-                  </Badge>
-                </div>
-
-                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                  <div className="flex justify-center">
-                    <ProgressRing
-                      value={previewScore}
-                      max={100}
-                      size={136}
-                      strokeWidth={11}
-                      interpolateSeverity
-                      label="Vampire Score"
-                      sublabel={
-                        previewScore === 0
-                          ? 'Zero waste'
-                          : previewScore < 30
-                            ? 'Low drain'
-                            : 'Action advised'
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-3">
-                    <StatCard
-                      label="Monthly Burn"
-                      value={previewMonthlyBurn}
-                      formatter={(v) => `₹${Math.round(v).toLocaleString('en-IN')}`}
-                      tone="violet"
-                      className="p-3.5"
-                    />
-                    <StatCard
-                      label={previewSavedYearly > 0 ? 'Preview Saved / yr' : 'Recoverable / yr'}
-                      value={previewSavedYearly > 0 ? previewSavedYearly : previewRecoverableYearly}
-                      formatter={(v) => `₹${Math.round(v).toLocaleString('en-IN')}`}
-                      tone="emerald"
-                      className="p-3.5"
-                    />
-                  </div>
-                </div>
-
-                {/* Interactive Mini Vampire Slay Chips */}
-                <div className="relative z-10 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Tap to test-slay flagged drains</span>
-                    {slainPreviewIds.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setSlainPreviewIds([])}
-                        className="inline-flex items-center gap-1 text-[#22D3EE] hover:text-white transition-colors cursor-pointer"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                        <span>Reset</span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {PREVIEW_VAMPIRES.map((vamp) => {
-                      const isSlain = slainPreviewIds.includes(vamp.id);
-                      return (
-                        <motion.button
-                          key={vamp.id}
-                          type="button"
-                          whileHover={reducedMotion ? undefined : { y: -2 }}
-                          whileTap={reducedMotion ? undefined : { scale: 0.95 }}
-                          onClick={(e) => {
-                            triggerRipple(e);
-                            togglePreviewVampire(vamp.id);
-                          }}
-                          className={`relative overflow-hidden rounded-xl border px-2.5 py-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
-                            isSlain
-                              ? 'bg-[#10B981]/15 border-[#10B981]/40 text-[#34D399]'
-                              : 'bg-[#FF2D55]/10 border-[#FF2D55]/30 text-white hover:border-[#FF2D55]/60'
-                          }`}
-                        >
-                          <RippleLayer ripples={ripples} colorClassName="bg-white/20" />
-                          <div className="relative z-10 flex items-center justify-between gap-1">
-                            <span className="text-[11px] font-semibold truncate">{vamp.name}</span>
-                            {isSlain ? (
-                              <Check className="h-3 w-3 text-[#34D399] shrink-0" />
-                            ) : (
-                              <Skull className="h-3 w-3 text-[#FF6B86] shrink-0" />
-                            )}
-                          </div>
-                          <p
-                            className={`relative z-10 mt-0.5 font-mono tabular-nums text-[11px] ${
-                              isSlain ? 'line-through text-slate-400' : 'text-[#FF6B86]'
-                            }`}
-                          >
-                            ₹{vamp.cost.toLocaleString('en-IN')}
-                          </p>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="relative z-10 rounded-xl bg-[#0B1020]/75 border border-white/[0.08] p-3.5">
-                  <div className="flex items-center justify-between text-xs mb-2">
-                    <span className="text-slate-400">6-Month Outflow Reduction</span>
-                    <span className="font-mono tabular-nums text-[#34D399]">
-                      {slainPreviewIds.length === 0
-                        ? '-32%'
-                        : `-${Math.min(82, 32 + slainPreviewIds.length * 16)}%`}
-                    </span>
-                  </div>
-                  <div className="h-16 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={previewSparkData}>
-                        <defs>
-                          <linearGradient id="hero-preview-grad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#10B981" stopOpacity={0.4} />
-                            <stop offset="100%" stopColor="#10B981" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <Area
-                          type="monotone"
-                          dataKey="v"
-                          stroke="#10B981"
-                          strokeWidth={2}
-                          fill="url(#hero-preview-grad)"
-                          isAnimationActive={!reducedMotion}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              </Card>
+      {/* ========================================================================
+          SECTION 00: FULL-VIEWPORT SPATIAL HERO STAGE (Unobstructed 3D Center)
+      ======================================================================== */}
+      <section className="relative z-10 min-h-screen flex flex-col justify-between pt-[74px] sm:pt-20 pb-5 sm:pb-6 px-5 sm:px-8 lg:px-12 pointer-events-none">
+        {/* Top 2 Corners (Orbyte Studio Framing) */}
+        <div className="mx-auto w-full max-w-[1440px] flex flex-col sm:flex-row items-start justify-between gap-4">
+          {/* Top-Left Corner: Micro-Kicker + Sound Switch + 3D Interaction Telemetry */}
+          <div className="pointer-events-auto flex flex-col gap-2.5 max-w-xs">
+            <div className="flex items-center gap-3">
+              <span className="h-2 w-2 bg-[#D9381E]" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+                Subscription Intelligence
+              </span>
             </div>
-          </motion.div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-label={soundEnabled ? 'Mute UI micro-sounds' : 'Enable UI micro-sounds'}
+                className="inline-flex items-center gap-2 border border-white/20 bg-black/90 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F4F3EE] hover:border-white/50 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {soundEnabled ? (
+                  <Volume2 className="h-3.5 w-3.5 text-[#10D48E]" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5 text-zinc-400" />
+                )}
+                <span>{soundEnabled ? 'SOUND ON' : 'SOUND OFF'}</span>
+              </button>
+
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                {lastInteractedBlock}
+              </span>
+            </div>
+          </div>
+
+          {/* Top-Right Corner: Compact Interactive Audit Frame (Preserves Hero Slay Preview) */}
+          <div className="pointer-events-auto w-full sm:w-[292px] border border-white/18 bg-black/90 p-3.5">
+            <div className="flex items-center justify-between border-b border-white/12 pb-2.5 mb-2.5">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                  Monthly Burn
+                </p>
+                <p className="font-mono text-xl font-bold text-[#F4F3EE] tabular-nums">
+                  ₹{Math.round(animatedHeroSpend).toLocaleString('en-IN')}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                  {allThreeSlain ? 'Reclaimed/Yr' : 'Vampires'}
+                </p>
+                <p
+                  className={`font-mono text-sm font-bold tabular-nums ${
+                    allThreeSlain ? 'text-[#10D48E]' : 'text-[#FF453A]'
+                  }`}
+                >
+                  {allThreeSlain
+                    ? `+₹${savedAnnualPreview.toLocaleString('en-IN')}`
+                    : `${remainingVampires} flagged`}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              {PREVIEW_VAMPIRES.map((v) => {
+                const isSlain = slainPreviewIds.includes(v.id);
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => togglePreviewSlay(v.id)}
+                    aria-pressed={isSlain}
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 text-left font-mono text-[11px] border transition-colors cursor-pointer ${
+                      isSlain
+                        ? 'border-[#10D48E]/40 bg-[#10D48E]/10 text-zinc-400'
+                        : 'border-white/12 bg-white/[0.03] text-[#F4F3EE] hover:border-[#D9381E]/70'
+                    }`}
+                  >
+                    <span className={isSlain ? 'line-through' : 'truncate'}>{v.name}</span>
+                    <span className="flex items-center gap-2 shrink-0 tabular-nums">
+                      <span>₹{v.cost.toLocaleString('en-IN')}</span>
+                      <span
+                        className={
+                          isSlain
+                            ? 'text-[#10D48E] uppercase text-[10px]'
+                            : 'text-[#FF453A] uppercase text-[10px]'
+                        }
+                      >
+                        {isSlain ? 'Slain' : 'Slay'}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-2.5 flex items-center justify-between pt-2 border-t border-white/10 font-mono text-[10px] uppercase tracking-[0.14em]">
+              <span className="text-zinc-400">
+                {savedAnnualPreview > 0
+                  ? `+₹${savedAnnualPreview.toLocaleString('en-IN')}/yr saved`
+                  : 'Click row to test slay'}
+              </span>
+              {slainPreviewIds.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSlainPreviewIds([]);
+                  }}
+                  className="inline-flex items-center gap-1 text-[#38BDF8] hover:text-white cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset
+                </button>
+              ) : (
+                <span className="text-[#D9381E]">Interactive</span>
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Stripe/Mercury-inspired Live Recurring Audit Signal Marquee */}
-        <div className="relative z-10 mx-auto max-w-6xl mt-14">
-          <div className="marquee-paused relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-            <div
-              className={`flex gap-3 w-max ${
-                reducedMotion ? 'flex-wrap justify-center w-full' : 'animate-ss-marquee'
-              }`}
+        {/* Center Open Stage — Unobstructed so the 3D Metallic Core & Bauhaus Blocks Shine */}
+        <div className="flex-1 min-h-[140px] sm:min-h-[260px] flex flex-col items-center justify-end pb-2 sm:pb-4">
+          <span className="bg-black/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] sm:tracking-[0.28em] text-zinc-300 select-none text-center">
+            Drag To Orbit · Click Core Or Blocks To Pulse
+          </span>
+        </div>
+
+        {/* Bottom Architectural Stage: WamosAir Extending Hairline + Der Baukasten Monumental Title */}
+        <div className="mx-auto w-full max-w-[1440px] pointer-events-auto bg-gradient-to-t from-black via-black/90 to-transparent pt-6 sm:pt-0 sm:bg-none">
+          {/* WamosAir Extending Thin Line + Live Scroll Telemetry */}
+          <div className="flex items-center gap-4 mb-4">
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F4F3EE] whitespace-nowrap">
+              Zero silent renewals
+            </span>
+            <motion.div
+              initial={reducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.9, ease: EASINGS.decelerate }}
+              className="flex-1 h-px bg-white/30 origin-left"
+            />
+            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400 tabular-nums whitespace-nowrap">
+              {scrollPctDisplay}% Depth
+            </span>
+            <button
+              type="button"
+              onClick={() => scrollToSection('problem')}
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
             >
-              {(reducedMotion
-                ? MARQUEE_SIGNALS
-                : [...MARQUEE_SIGNALS, ...MARQUEE_SIGNALS]
-              ).map((item, idx) => (
+              <span>Audit</span>
+              <ArrowDown className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {/* Monumental Edge-to-Edge Wordmark + Action Block */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <h1 className="font-[var(--ss-font-display)] font-extrabold text-[clamp(3.3rem,10.8vw,9.2rem)] leading-[0.86] tracking-[-0.045em] text-[#F4F3EE] select-none">
+              Sub<span className="text-[#D9381E]">Slayer</span>
+            </h1>
+
+            <div className="lg:max-w-md flex flex-col gap-4 lg:items-end lg:text-right pb-1">
+              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                Catch dormant memberships, stealth price hikes, and expiring free trials in one
+                4-second sweep. Local-first clarity with real-time savings telemetry.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 lg:justify-end">
                 <button
-                  key={`${item.name}-${idx}`}
                   type="button"
-                  onClick={onLaunchApp}
-                  className="group/sig inline-flex items-center gap-3 rounded-xl border border-white/10 bg-[#0B1020]/75 hover:border-white/25 hover:bg-[#121A33] px-3.5 py-2 text-left transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                  onClick={() => {
+                    soundEngine.playPing();
+                    onLaunchApp();
+                  }}
+                  className="inline-flex items-center gap-2.5 bg-[#F4F3EE] text-[#08090B] hover:bg-white px-5 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <span
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[11px] font-bold shrink-0"
-                    style={{
-                      backgroundColor: `${item.tone}22`,
-                      color: item.tone,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {item.name.slice(0, 2).toUpperCase()}
-                  </span>
-                  <span className="text-xs font-semibold text-white group-hover/sig:text-[#C4B5FD] transition-colors">
-                    {item.name}
-                  </span>
-                  <span className="text-xs font-mono tabular-nums text-slate-300">
-                    {item.price}
-                  </span>
-                  <span className="text-[11px] text-slate-400">· {item.tag}</span>
+                  <span>Start Your First Audit</span>
+                  <ArrowRight className="h-4 w-4" />
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('chapters')}
+                  className="inline-flex items-center gap-2 border border-white/25 bg-black/90 hover:border-white/60 px-4 py-3 text-xs font-mono uppercase tracking-[0.14em] text-[#F4F3EE] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>Explore Chapters</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================
+          SECTION 01: WAMOS-INSPIRED MONUMENTAL NUMBERS + OPEN LEAK ESTIMATOR
+      ======================================================================== */}
+      <section
+        id="problem"
+        className="scroll-mt-16 relative z-10 bg-black/92 border-t border-white/15 py-20 sm:py-28 px-5 sm:px-8 lg:px-12"
+      >
+        <div className="mx-auto max-w-[1440px]">
+          <div className="flex items-center gap-4 mb-10">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#D9381E] whitespace-nowrap">
+              01 · The Recurring Leak
+            </span>
+            <div className="flex-1 h-px bg-white/15" />
+            <span className="hidden sm:inline font-mono text-xs uppercase tracking-[0.18em] text-zinc-400 whitespace-nowrap">
+              Average Household Exposure
+            </span>
+          </div>
+
+          <h2 className="font-[var(--ss-font-display)] text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#F4F3EE] max-w-4xl mb-12 leading-[1.03]">
+            Recurring charges quietly compound while dormant tools stay invisible.
+          </h2>
+
+          {/* Crisp 4-Column Architectural Grid (Zero rounded SaaS boxes) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-white/15 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
+            {PROBLEM_STATS.map((stat) => (
+              <div key={stat.code} className="py-8 sm:px-6 first:sm:pl-0 last:sm:pr-0 flex flex-col justify-between gap-6">
+                <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-zinc-400">
+                  <span>{stat.code}</span>
+                  <span style={{ color: stat.accent }}>{stat.icon}</span>
+                </div>
+
+                <div>
+                  <p
+                    className="font-[var(--ss-font-display)] text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums"
+                    style={{ color: stat.accent }}
+                  >
+                    <StatCountNumber value={stat.value} prefix={'prefix' in stat ? stat.prefix : ''} suffix={'suffix' in stat ? stat.suffix : ''} />
+                  </p>
+                  <p className="mt-3 text-sm font-semibold text-[#F4F3EE]">{stat.label}</p>
+                  <p className="mt-1 text-xs text-zinc-400 leading-relaxed">{stat.sublabel}</p>
+                </div>
+
+                <div className="h-[3px] w-full bg-white/10">
+                  <div className="h-full w-2/5" style={{ backgroundColor: stat.accent }} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Open-Grid Interactive Leak Estimator */}
+          <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-black/95">
+            <div className="lg:col-span-7 p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/15 flex flex-col justify-between gap-6">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#38BDF8]">
+                  Interactive Leak Estimator
+                </p>
+                <h3 className="mt-2 font-[var(--ss-font-display)] text-2xl sm:text-3xl font-bold text-[#F4F3EE]">
+                  How much is draining from your accounts right now?
+                </h3>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-sm mb-3">
+                  <label htmlFor="landing-active-subs" className="text-zinc-300 font-medium">
+                    Active monthly subscriptions
+                  </label>
+                  <span className="font-mono text-lg font-bold text-[#F4F3EE] tabular-nums">
+                    {activeSubs} plans
+                  </span>
+                </div>
+                <input
+                  id="landing-active-subs"
+                  type="range"
+                  min={3}
+                  max={25}
+                  value={activeSubs}
+                  onChange={(e) => {
+                    soundEngine.playClick();
+                    setActiveSubs(Number(e.target.value));
+                  }}
+                  className="w-full accent-[#D9381E] cursor-pointer"
+                />
+
+                {/* Bauhaus proportional indicator bars */}
+                <div className="mt-4 flex items-center gap-1 h-4" aria-hidden="true">
+                  {Array.from({ length: activeSubs }).map((_, idx) => {
+                    const colors = ['#1E5BFF', '#D9381E', '#D99B1C', '#10D48E', '#F4F3EE'];
+                    return (
+                      <span
+                        key={idx}
+                        className="h-full flex-1 transition-all duration-200"
+                        style={{ backgroundColor: colors[idx % colors.length] }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setIncludeForgottenTrials((p) => !p);
+                  }}
+                  className={`px-4 py-2 text-xs font-mono uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                    includeForgottenTrials
+                      ? 'border-[#D99B1C] bg-[#D99B1C]/15 text-[#F4F3EE]'
+                      : 'border-white/20 text-zinc-400 hover:border-white/40'
+                  }`}
+                >
+                  {includeForgottenTrials ? '✓ ' : '+ '}Forgotten Trials (+₹4,200/yr)
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setIncludePriceCreep((p) => !p);
+                  }}
+                  className={`px-4 py-2 text-xs font-mono uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                    includePriceCreep
+                      ? 'border-[#D9381E] bg-[#D9381E]/15 text-[#F4F3EE]'
+                      : 'border-white/20 text-zinc-400 hover:border-white/40'
+                  }`}
+                >
+                  {includePriceCreep ? '✓ ' : '+ '}Silent Price Hikes (+₹2,400/yr)
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between gap-6 bg-white/[0.02]">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#10D48E]">
+                  Estimated Yearly Recovery
+                </p>
+                <p className="mt-3 font-[var(--ss-font-display)] text-5xl sm:text-6xl font-extrabold text-[#10D48E] tabular-nums tracking-tight">
+                  ₹{Math.round(animatedEstimatorWaste).toLocaleString('en-IN')}
+                </p>
+                <p className="mt-2 font-mono text-xs text-zinc-400 tabular-nums">
+                  ≈ ₹{Math.round(estimatedAnnualWaste / 12).toLocaleString('en-IN')} / month back in your pocket
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPing();
+                  onLaunchApp();
+                }}
+                className="w-full inline-flex items-center justify-between bg-[#F4F3EE] text-[#08090B] hover:bg-white px-5 py-4 text-xs font-mono font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                <span>Run Real Audit On My Stack</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================
+          SECTION 02: DER BAUKASTEN SLIDING COLOR SLABS + CCUS ZONE STEPPER
+          Left side stays transparent so the 3D Totem inside Hero3DCanvas sits beside it!
+      ======================================================================== */}
+      <section
+        id="chapters"
+        className="scroll-mt-16 relative z-10 min-h-[760px] py-20 sm:py-24 px-5 sm:px-8 lg:px-12 border-t border-white/15"
+      >
+        <div className="mx-auto max-w-[1440px]">
+          <div className="flex items-center gap-4 mb-10">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#38BDF8] whitespace-nowrap">
+              02 · Architectural Chapters
+            </span>
+            <div className="flex-1 h-px bg-white/15" />
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-400 tabular-nums">
+              Chapter {activeChapter.num} / 04
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Left Stage: Transparent viewport box whose center drives Hero3DCanvas Totem Alignment */}
+            <div className="lg:col-span-5 flex flex-col justify-between min-h-[360px] lg:min-h-[600px] border border-white/15 p-6 bg-transparent">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
+                <span>Totem Assembly</span>
+                <span className="text-[#10D48E]">Live 3D Stage</span>
+              </div>
+
+              {/* Exact DOM target aligned with 3D WebGL Totem */}
+              <div
+                id="totem-stage-box"
+                className="flex-1 min-h-[220px] lg:min-h-[420px] w-full my-2"
+                aria-hidden="true"
+              />
+
+              {/* CCUS Heidelberg Prev / Next Zone Stepper */}
+              <div className="pt-4 border-t border-white/15 flex items-center justify-between gap-4 bg-black/55">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                    Active Module
+                  </p>
+                  <p className="font-[var(--ss-font-display)] text-lg font-bold text-[#F4F3EE]">
+                    {activeChapter.num} · {activeChapter.title}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Previous chapter"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setChapterDir(-1);
+                      setActiveChapterIdx((i) => (i - 1 + CHAPTERS.length) % CHAPTERS.length);
+                    }}
+                    className="h-10 w-10 border border-white/25 bg-black/90 hover:border-white flex items-center justify-center text-[#F4F3EE] transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next chapter"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setChapterDir(1);
+                      setActiveChapterIdx((i) => (i + 1) % CHAPTERS.length);
+                    }}
+                    className="h-10 w-10 border border-white/25 bg-black/90 hover:border-white flex items-center justify-center text-[#F4F3EE] transition-colors cursor-pointer"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Stage: Der Baukasten Split-Dossier Accordion — visited tabs slide LEFT beside Totem Assembly */}
+            <div className="lg:col-span-7 min-h-[540px] lg:min-h-[600px] flex flex-col sm:flex-row border border-white/15 overflow-hidden bg-black">
+              {/* Visited Chapter Notes Docked on the LEFT (slid beside Totem Assembly) */}
+              {activeChapterIdx > 0 && (
+                <div className="flex sm:flex-row flex-wrap sm:flex-nowrap shrink-0">
+                  {CHAPTERS.slice(0, activeChapterIdx).map((chap, idx) => (
+                    <button
+                      key={chap.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        selectChapter(idx);
+                      }}
+                      style={{ backgroundColor: chap.bg }}
+                      className={`flex-1 sm:flex-none sm:w-12 md:w-14 hover:sm:w-16 transition-all duration-200 border-b sm:border-b-0 sm:border-r border-black/30 p-3 sm:py-6 flex sm:flex-col items-center justify-between cursor-pointer ${chap.inkClass}`}
+                      aria-label={`Open chapter ${chap.num}: ${chap.title}`}
+                    >
+                      <span className="font-mono text-[11px] font-bold">{chap.num}</span>
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] sm:[writing-mode:vertical-rl] sm:rotate-180">
+                        {chap.short}
+                      </span>
+                      <ArrowLeft className="h-3.5 w-3.5 sm:rotate-90" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Active Expanded Matte Color Slab */}
+              <div className="relative flex-1 flex overflow-hidden">
+                <AnimatePresence mode="wait" custom={chapterDir}>
+                  <motion.div
+                    key={activeChapter.id}
+                    initial={
+                      reducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: chapterDir * 44 }
+                    }
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={
+                      reducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: -chapterDir * 44 }
+                    }
+                    transition={{ duration: DURATIONS.short, ease: EASINGS.decelerate }}
+                    style={{ backgroundColor: activeChapter.bg }}
+                    className={`flex-1 w-full p-7 sm:p-10 flex flex-col justify-between ${activeChapter.inkClass}`}
+                  >
+                    {/* Top Phonetic + Sound Chime Row (Signature Der Baukasten) */}
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-sm sm:text-base tracking-wide">
+                          {activeChapter.phonetic}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Play audio tone for ${activeChapter.title}`}
+                          onClick={() => soundEngine.playPing()}
+                          className={`h-8 w-8 border ${activeChapter.borderClass} flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer`}
+                        >
+                          <Volume2 className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <span className="font-mono text-xs uppercase tracking-[0.18em]">
+                        {activeChapter.num} / 04
+                      </span>
+                    </div>
+
+                    {/* Center Monumental Slab Title + Interactive Micro-Tool */}
+                    <div className="my-8 space-y-6">
+                      <div>
+                        <p className={`font-mono text-[11px] uppercase tracking-[0.18em] ${activeChapter.mutedClass}`}>
+                          {activeChapter.lead}
+                        </p>
+                        <h3 className="mt-2 font-[var(--ss-font-display)] text-4xl sm:text-6xl font-extrabold tracking-tight leading-[0.95]">
+                          {activeChapter.title}
+                        </h3>
+                        <p className={`mt-4 text-sm sm:text-base leading-relaxed max-w-xl ${activeChapter.mutedClass}`}>
+                          {activeChapter.summary}
+                        </p>
+                      </div>
+
+                      {/* Chapter-Specific Live Interactive Micro-Experience */}
+                      {activeChapter.id === 'radar' && (
+                        <div className={`border ${activeChapter.borderClass} bg-black/15 p-4 flex flex-wrap items-center justify-between gap-4`}>
+                          <div>
+                            <p className="font-mono text-[11px] uppercase tracking-[0.16em]">
+                              {chapterRadarPinged
+                                ? '3 Vampire drains detected: ₹5,699/mo'
+                                : 'Ready for 4-second diagnostic sweep'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playPing();
+                              setChapterRadarPinged((p) => !p);
+                            }}
+                            className="border border-current px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] hover:bg-black/20 transition-colors cursor-pointer"
+                          >
+                            {chapterRadarPinged ? 'Reset Radar' : 'Ping Radar'}
+                          </button>
+                        </div>
+                      )}
+
+                      {activeChapter.id === 'exposure' && (
+                        <div className={`border ${activeChapter.borderClass} bg-black/20 p-4 flex items-center gap-5`}>
+                          <ProgressRing
+                            value={liveExposureScore}
+                            size={86}
+                            strokeWidth={8}
+                            color="#F4F3EE"
+                            label="Risk"
+                          />
+                          <div>
+                            <p className="font-mono text-xs uppercase tracking-[0.16em]">
+                              Exposure Index · {liveExposureScore >= 60 ? 'High' : liveExposureScore > 0 ? 'Reduced' : 'Clean'}
+                            </p>
+                            <p className="mt-1 text-sm opacity-90">
+                              {slainPreviewIds.length > 0
+                                ? `${slainPreviewIds.length} vampire${slainPreviewIds.length === 1 ? '' : 's'} slain in preview — waste dropped from 78 to ${liveExposureScore}.`
+                                : 'Unused gym & price-hiked design suite contribute 64% of waste.'}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {activeChapter.id === 'slay' && (
+                        <div className={`border ${activeChapter.borderClass} bg-black/10 p-4 flex flex-wrap items-center justify-between gap-4`}>
+                          <span className="font-mono text-xs uppercase tracking-[0.14em] font-semibold">
+                            {chapterCultSlain
+                              ? 'Cult.fit Gym Slain · +₹18,000/yr Saved'
+                              : 'Target: Cult.fit Gym · ₹1,500/mo'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => togglePreviewSlay('cultfit')}
+                            className="border border-current px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] hover:bg-black/10 transition-colors cursor-pointer"
+                          >
+                            {chapterCultSlain ? 'Undo Slay' : 'Test Slay ->'}
+                          </button>
+                        </div>
+                      )}
+
+                      {activeChapter.id === 'vault' && (
+                        <div className={`border ${activeChapter.borderClass} bg-black/15 p-4 flex flex-wrap items-center justify-between gap-4`}>
+                          <span className="font-mono text-xs uppercase tracking-[0.14em]">
+                            100% Browser Storage · Instant Switch: INR / USD / EUR
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playPing();
+                              onLaunchApp();
+                            }}
+                            className="bg-[#F4F3EE] text-[#08090B] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] hover:bg-white transition-colors cursor-pointer"
+                          >
+                            Open Workspace -&gt;
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Bottom Structural Hairline Stat */}
+                    <div className={`pt-4 border-t ${activeChapter.borderClass} flex items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.14em]`}>
+                      <span className={activeChapter.mutedClass}>{activeChapter.metricLabel}</span>
+                      <span className="font-bold tabular-nums">{activeChapter.metricValue}</span>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Upcoming Chapter Notes Docked on the RIGHT */}
+              {activeChapterIdx < CHAPTERS.length - 1 && (
+                <div className="flex sm:flex-row flex-wrap sm:flex-nowrap shrink-0">
+                  {CHAPTERS.slice(activeChapterIdx + 1).map((chap, offset) => {
+                    const idx = activeChapterIdx + 1 + offset;
+                    return (
+                      <button
+                        key={chap.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          selectChapter(idx);
+                        }}
+                        style={{ backgroundColor: chap.bg }}
+                        className={`flex-1 sm:flex-none sm:w-12 md:w-14 hover:sm:w-16 transition-all duration-200 border-t sm:border-t-0 sm:border-l border-black/30 p-3 sm:py-6 flex sm:flex-col items-center justify-between cursor-pointer ${chap.inkClass}`}
+                        aria-label={`Open chapter ${chap.num}: ${chap.title}`}
+                      >
+                        <span className="font-mono text-[11px] font-bold">{chap.num}</span>
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] sm:[writing-mode:vertical-rl] sm:rotate-180">
+                          {chap.short}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 sm:rotate-90" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================
+          SECTION 03: STARK BONE ALABASTER (#F4F3EE) ARCHITECTURAL LEDGER & WORKBENCH
+      ======================================================================== */}
+      <section
+        id="tooling"
+        className="scroll-mt-16 relative z-10 bg-[#F4F3EE] text-[#08090B] py-20 sm:py-28 px-5 sm:px-8 lg:px-12 border-t border-black/15"
+      >
+        <div className="mx-auto max-w-[1440px]">
+          <div className="flex items-center gap-4 mb-10">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#D9381E] font-bold whitespace-nowrap">
+              03 · Interactive Workbench
+            </span>
+            <div className="flex-1 h-px bg-black/15" />
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#08090B]/70 whitespace-nowrap">
+              06 Core Engines
+            </span>
+          </div>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <h2 className="font-[var(--ss-font-display)] text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-3xl leading-[1.02]">
+              Built like a surgical audit desk, not another spreadsheet.
+            </h2>
+            <p className="text-sm sm:text-base text-[#08090B]/75 max-w-md">
+              Test the Vampire Radar sweep and 4-Step Slay Machine directly inside the ledger before launching your private workspace.
+            </p>
+          </div>
+
+          {/* Interactive Workbench Dual-Panel Ledger */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/20 mb-14 bg-white">
+            {/* Left: Live Radar Diagnostic Sweep */}
+            <div className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-black/20 flex flex-col justify-between gap-6">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <Radar className="h-5 w-5 text-[#D9381E]" />
+                  <h3 className="font-[var(--ss-font-display)] text-xl font-bold">
+                    Vampire Radar Scan
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={triggerRadarSweep}
+                  className="bg-[#08090B] text-[#F4F3EE] hover:bg-black/85 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                >
+                  Pulse Sweep
+                </button>
+              </div>
+
+              <div className="divide-y divide-black/15 border-y border-black/15">
+                {RADAR_DEMO_TARGETS.map((target, idx) => {
+                  const scanning = radarScanningIdx === idx;
+                  return (
+                    <div
+                      key={target.name}
+                      className={`py-3.5 px-2 flex items-center justify-between gap-4 transition-colors ${
+                        scanning ? 'bg-[#D9381E]/12' : 'bg-transparent'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-[#08090B] truncate">{target.name}</p>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#D9381E]">
+                          {target.flag}
+                        </p>
+                      </div>
+                      <span className="font-mono text-sm font-bold tabular-nums shrink-0">
+                        {target.price}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="font-mono text-xs text-[#08090B]/70 uppercase tracking-[0.12em]">
+                {radarScanningIdx !== null
+                  ? `Scanning target 0${radarScanningIdx + 1} / 03...`
+                  : 'Total silent exposure detected: ₹5,799 / mo'}
+              </p>
+            </div>
+
+            {/* Right: Interactive 4-Step Slay Machine */}
+            <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <Skull className="h-5 w-5 text-[#144ED8]" />
+                  <h3 className="font-[var(--ss-font-display)] text-xl font-bold">
+                    4-Step Slay Machine
+                  </h3>
+                </div>
+                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#08090B]/70 tabular-nums">
+                  Step {miniSlayStep + 1} / {MINI_SLAY_STEPS.length}
+                </span>
+              </div>
+
+              {/* 4 Architectural Blocks */}
+              <div className="grid grid-cols-4 gap-2">
+                {MINI_SLAY_STEPS.map((stepLabel, idx) => {
+                  const done = idx < miniSlayStep;
+                  const active = idx === miniSlayStep;
+                  return (
+                    <div
+                      key={stepLabel}
+                      className={`p-3 border transition-colors ${
+                        active
+                          ? 'border-[#08090B] bg-[#08090B] text-[#F4F3EE]'
+                          : done
+                            ? 'border-[#09744F] bg-[#09744F] text-[#F4F3EE]'
+                            : 'border-black/20 bg-[#F4F3EE] text-[#08090B]/70'
+                      }`}
+                    >
+                      <span className="block font-mono text-[10px]">0{idx + 1}</span>
+                      <span className="mt-1 block font-mono text-[11px] font-bold uppercase tracking-tight">
+                        {stepLabel}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-black/15">
+                <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#09744F] font-bold">
+                  {miniSlayStep === 3
+                    ? 'Cult.fit Slain · +₹18,000/yr Logged'
+                    : `Stage: ${MINI_SLAY_STEPS[miniSlayStep]}`}
+                </span>
+                <button
+                  type="button"
+                  onClick={advanceMiniSlay}
+                  className="bg-[#144ED8] text-[#F4F3EE] hover:bg-[#103eb2] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                >
+                  {miniSlayStep === 3 ? 'Reset Slay Demo' : 'Advance Step ->'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 6-Cell Bauhaus Engine Ledger Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-black/20">
+            {CORE_ENGINES.map((engine) => (
+              <div
+                key={engine.num}
+                className="border-r border-b border-black/20 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#F4F3EE] hover:bg-white transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#08090B]/70">
+                    <span>{engine.num}</span>
+                    <span>{engine.icon}</span>
+                  </div>
+
+                  {/* Pure Bauhaus Geometric Signature */}
+                  <span
+                    aria-hidden="true"
+                    className={
+                      engine.shape === 'circle'
+                        ? 'h-4 w-4 rounded-full'
+                        : engine.shape === 'arc'
+                          ? 'h-4 w-4 rounded-tl-full'
+                          : 'h-4 w-4'
+                    }
+                    style={{ backgroundColor: engine.accent }}
+                  />
+                </div>
+
+                <div>
+                  <h3 className="font-[var(--ss-font-display)] text-xl font-bold text-[#08090B]">
+                    {engine.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#08090B]/75 leading-relaxed">
+                    {engine.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Crisp Architectural Live Signal Marquee */}
+          <div className="mt-12 border border-black/20 bg-[#08090B] text-[#F4F3EE] py-3.5 overflow-hidden marquee-paused">
+            <div className="flex w-max animate-ss-marquee">
+              {[...MARQUEE_SIGNALS, ...MARQUEE_SIGNALS].map((sig, i) => (
+                <div
+                  key={`${sig.name}-${i}`}
+                  className="flex items-center gap-3 px-6 border-r border-white/15 whitespace-nowrap font-mono text-xs"
+                >
+                  <span className="h-2 w-2" style={{ backgroundColor: sig.tone }} />
+                  <span className="font-semibold">{sig.name}</span>
+                  <span className="text-zinc-400 tabular-nums">{sig.price}</span>
+                  <span className="uppercase text-[10px]" style={{ color: sig.tone }}>
+                    {sig.tag}
+                  </span>
+                </div>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Problem Section + Interactive Leak Estimator */}
-      <section
-        id="problem"
-        className="py-20 px-4 sm:px-6 bg-gradient-to-b from-transparent via-[#FF2D55]/[0.04] to-transparent"
-      >
-        <div className="mx-auto max-w-6xl space-y-10">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider uppercase text-[#FF6B86]">
-              The Hidden Drain
-            </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-              Small monthly charges quietly compound into massive annual waste.
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {PROBLEM_STATS.map((item, idx) => (
-              <motion.div
-                key={item.label}
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{
-                  duration: DURATIONS.medium,
-                  delay: reducedMotion ? 0 : idx * 0.08,
-                  ease: EASINGS.decelerate,
-                }}
-              >
-                <StatCard
-                  label={item.label}
-                  value={item.value}
-                  formatter={(v) =>
-                    `${item.prefix ?? ''}${Math.round(v).toLocaleString('en-IN')}${item.suffix ?? ''}`
-                  }
-                  sublabel={item.sublabel}
-                  icon={item.icon}
-                  tone={item.tone}
-                  className="h-full"
-                />
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Interactive Annual Leak Simulator */}
-          <Card interactive className="p-6 border-white/12">
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-7 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">
-                      Interactive Leak Estimator
-                    </h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Slide your active subscription count to preview typical annual waste
-                    </p>
-                  </div>
-                  <span className="font-mono tabular-nums text-sm font-semibold text-[#C4B5FD]">
-                    {estSubsCount} active plans
-                  </span>
-                </div>
-
-                <input
-                  type="range"
-                  min={3}
-                  max={25}
-                  value={estSubsCount}
-                  aria-label="Active subscriptions count"
-                  onChange={(e) => setEstSubsCount(Number(e.target.value))}
-                  className="w-full accent-[#7C3AED] cursor-pointer h-2 rounded-lg bg-[#121A33]"
-                />
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      triggerRipple(e);
-                      setIncludeTrials((prev) => !prev);
-                    }}
-                    className={`relative overflow-hidden inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                      includeTrials
-                        ? 'bg-[#F59E0B]/15 border-[#F59E0B]/40 text-[#FBBF24]'
-                        : 'bg-[#0B1020]/70 border-white/10 text-slate-400'
-                    }`}
-                  >
-                    <RippleLayer ripples={ripples} colorClassName="bg-white/15" />
-                    <span className="relative z-10">
-                      {includeTrials ? '✓ Forgotten free trials (+22%)' : 'Include forgotten free trials'}
-                    </span>
-                  </button>
-                  <span className="text-xs text-slate-400">
-                    Based on 38% dormant spend benchmark
-                  </span>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl bg-[#0B1020]/80 border border-white/10 p-5">
-                <div>
-                  <p className="text-xs text-slate-400">Estimated Yearly Recovery</p>
-                  <p className="mt-1 font-mono tabular-nums text-3xl font-bold text-[#34D399]">
-                    ₹{Math.round(animatedLeakAnnual).toLocaleString('en-IN')}
-                  </p>
-                  <p className="mt-0.5 font-mono tabular-nums text-xs text-slate-400">
-                    ~₹{Math.round(animatedLeakMonthly).toLocaleString('en-IN')}/mo recoverable
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="emerald"
-                  rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                  onClick={onLaunchApp}
-                >
-                  Audit Mine
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* How It Works (Clickable Sticky Progressive Reveal, Violet hue shift) */}
-      <section
-        id="how-it-works"
-        className="py-24 px-4 sm:px-6 bg-gradient-to-b from-transparent via-[#7C3AED]/[0.05] to-transparent"
-      >
-        <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
-            <div>
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#A78BFA]">
-                How SubSlayer Works
-              </p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-                From blind auto-pay to complete recurring clarity in three steps.
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-                No clunky spreadsheets or bank-password risk. Review every renewal on one calibrated command surface.
-              </p>
-            </div>
-
-            {/* Interactive Sticky Progressive Step Tracker */}
-            <div className="space-y-2 pt-1">
-              {HOW_STEPS.map((s, idx) => {
-                const isActive = activeHowStep === idx;
-                return (
-                  <button
-                    key={s.num}
-                    type="button"
-                    onClick={(e) => {
-                      triggerRipple(e);
-                      setActiveHowStep(idx);
-                      document
-                        .getElementById(`how-step-${s.num}`)
-                        ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
-                    }}
-                    className={`relative overflow-hidden w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 border transition-colors text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
-                      isActive
-                        ? 'border-[#7C3AED]/45 text-white'
-                        : 'bg-transparent border-transparent text-slate-500 hover:text-slate-300'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="how-step-active-bg"
-                        transition={reducedMotion ? { duration: 0 } : SPRINGS.snappy}
-                        className="absolute inset-0 rounded-xl bg-[#121A33]/90"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <RippleLayer ripples={ripples} colorClassName="bg-white/15" />
-                    <span className="relative z-10 font-mono tabular-nums text-xs font-bold">
-                      {s.num}
-                    </span>
-                    <span className="relative z-10 text-xs font-medium truncate">{s.title}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-1">
-              <Button
-                variant="secondary"
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-                onClick={onLaunchApp}
-              >
-                Open Interactive Workspace
-              </Button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 space-y-6">
-            {HOW_STEPS.map((step, idx) => {
-              const isActive = activeHowStep === idx;
-              return (
-                <motion.div
-                  id={`how-step-${step.num}`}
-                  key={step.num}
-                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  onViewportEnter={() => setActiveHowStep(idx)}
-                  viewport={{ once: false, amount: 0.6 }}
-                  transition={{
-                    duration: DURATIONS.medium,
-                    delay: reducedMotion ? 0 : idx * 0.08,
-                  }}
-                >
-                  <Card
-                    interactive
-                    onClick={() => setActiveHowStep(idx)}
-                    className={`p-6 flex flex-col gap-4 transition-colors duration-200 cursor-pointer ${
-                      isActive ? 'border-[#7C3AED]/45 bg-[#121A33]/80' : ''
-                    }`}
-                  >
-                    <div className="relative z-10 flex flex-col sm:flex-row gap-5 items-start">
-                      <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-2xl border font-mono tabular-nums text-base font-bold shrink-0 ${step.accent}`}
-                      >
-                        {step.num}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-white">{step.title}</h3>
-                        <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">
-                          {step.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Playful Interactive Step Mini-Widget */}
-                    {idx === 0 && (
-                      <div className="relative z-10 flex items-center justify-between gap-3 rounded-xl bg-[#0B1020]/75 border border-white/[0.08] px-4 py-2.5">
-                        <span className="text-xs text-slate-300">
-                          {radarPingCount === 0
-                            ? 'Test a radar pulse signal'
-                            : `Pulse #${radarPingCount} · 3 dormant charges surfaced`}
-                        </span>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          leftIcon={<Radar className="h-3.5 w-3.5 text-[#22D3EE]" />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setRadarPingCount((c) => c + 1);
-                          }}
-                        >
-                          Ping Radar
-                        </Button>
-                      </div>
-                    )}
-
-                    {idx === 1 && (
-                      <div className="relative z-10 rounded-xl bg-[#0B1020]/75 border border-white/[0.08] px-4 py-2.5 space-y-2">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-400">Vampire Exposure Signal</span>
-                          <span className="font-mono tabular-nums text-[#FF6B86]">78 / 100 High</span>
-                        </div>
-                        <div className="h-2 w-full rounded-full bg-white/[0.06] overflow-hidden">
-                          <motion.div
-                            initial={{ width: '25%' }}
-                            whileInView={{ width: '78%' }}
-                            viewport={{ once: false }}
-                            transition={{ duration: reducedMotion ? 0 : 0.7, ease: EASINGS.decelerate }}
-                            className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FF2D55]"
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {idx === 2 && (
-                      <div className="relative z-10 flex items-center justify-between gap-3 rounded-xl bg-[#0B1020]/75 border border-white/[0.08] px-4 py-2.5">
-                        <div>
-                          <p className="text-xs font-medium text-white">Cult.fit Elite Pass</p>
-                          <p className="font-mono tabular-nums text-xs text-[#34D399]">
-                            {step3Slain ? 'Slain · +₹18,000/yr locked' : '₹1,500/mo · 38d idle'}
-                          </p>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant={step3Slain ? 'emerald' : 'danger'}
-                          leftIcon={step3Slain ? <RotateCcw className="h-3.5 w-3.5" /> : <Skull className="h-3.5 w-3.5" />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setStep3Slain((prev) => !prev);
-                          }}
-                        >
-                          {step3Slain ? 'Restore' : 'Test Slay'}
-                        </Button>
-                      </div>
-                    )}
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Asymmetric Interactive Bento Grid (Linear / Raycast inspired) */}
-      <section
-        id="features"
-        className="py-20 px-4 sm:px-6 bg-gradient-to-b from-transparent via-[#22D3EE]/[0.04] to-transparent"
-      >
-        <div className="mx-auto max-w-6xl space-y-10">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider uppercase text-[#67E8F9]">
-              Precision Tooling
-            </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-              Everything required to hunt, pause, and eliminate wasteful billing.
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
-            {/* Marquee Bento 1: Live Interactive Radar Sweep */}
-            <Card interactive className="sm:col-span-2 lg:col-span-6 p-6 flex flex-col justify-between gap-5">
-              <div className="relative z-10 flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#121A33] border border-white/10">
-                      {FEATURES[0].icon}
-                    </span>
-                    <h3 className="text-lg font-semibold text-white">{FEATURES[0].title}</h3>
-                  </div>
-                  <p className="text-sm text-slate-400 leading-relaxed max-w-md">
-                    {FEATURES[0].description}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setBentoPulseCount((c) => c + 1)}
-                  className="shrink-0"
-                >
-                  Pulse Sweep
-                </Button>
-              </div>
-
-              <div className="relative z-10 rounded-xl bg-[#0B1020]/80 border border-white/[0.08] p-4 flex items-center justify-between gap-4">
-                <div className="relative h-16 w-16 flex items-center justify-center shrink-0">
-                  <div className="absolute inset-0 rounded-full border border-[#7C3AED]/35" />
-                  <div className="absolute inset-3 rounded-full border border-white/10" />
-                  {!reducedMotion && (
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                      className="absolute inset-0 rounded-full"
-                      style={{
-                        background:
-                          'conic-gradient(from 0deg, rgba(255,45,85,0.45) 0deg, transparent 70deg)',
-                      }}
-                    />
-                  )}
-                  <Radar className="h-5 w-5 text-[#FF6B86] relative z-10" />
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-300 font-medium">
-                      Sweep #{bentoPulseCount} active
-                    </span>
-                    <span className="font-mono tabular-nums text-[#FF6B86]">
-                      3 hidden leaks flagged
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2 text-[11px] font-mono tabular-nums text-slate-400">
-                    <span className="text-[#FF6B86]">Adobe CC · +₹500</span>
-                    <span>·</span>
-                    <span className="text-[#FBBF24]">Cult.fit · 38d idle</span>
-                    <span>·</span>
-                    <span className="text-[#22D3EE]">Trial · 2d left</span>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            {/* Marquee Bento 2: Interactive 4-Step Slay Sequencer */}
-            <Card interactive className="sm:col-span-2 lg:col-span-6 p-6 flex flex-col justify-between gap-5">
-              <div className="relative z-10 flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#121A33] border border-white/10">
-                      {FEATURES[2].icon}
-                    </span>
-                    <h3 className="text-lg font-semibold text-white">{FEATURES[2].title}</h3>
-                  </div>
-                  <p className="text-sm text-slate-400 leading-relaxed max-w-md">
-                    {FEATURES[2].description}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant={bentoSlayStep === 3 ? 'emerald' : 'danger'}
-                  onClick={() =>
-                    setBentoSlayStep((prev) => (prev + 1) % MINI_SLAY_STEPS.length)
-                  }
-                  className="shrink-0"
-                >
-                  {bentoSlayStep === 3 ? 'Reset Flow' : 'Next Step'}
-                </Button>
-              </div>
-
-              <div className="relative z-10 rounded-xl bg-[#0B1020]/80 border border-white/[0.08] p-4 space-y-3">
-                <div className="grid grid-cols-4 gap-2">
-                  {MINI_SLAY_STEPS.map((label, sIdx) => {
-                    const active = bentoSlayStep === sIdx;
-                    const passed = bentoSlayStep > sIdx || bentoSlayStep === 3;
-                    return (
-                      <button
-                        key={label}
-                        type="button"
-                        onClick={() => setBentoSlayStep(sIdx)}
-                        className={`rounded-lg px-2 py-2 text-[11px] font-medium border text-center transition-all cursor-pointer whitespace-nowrap truncate ${
-                          active && sIdx === 3
-                            ? 'bg-[#10B981]/20 border-[#10B981]/50 text-[#34D399]'
-                            : active
-                              ? 'bg-[#7C3AED]/20 border-[#7C3AED]/50 text-white'
-                              : passed
-                                ? 'bg-[#10B981]/10 border-[#10B981]/25 text-[#34D399]'
-                                : 'bg-white/[0.02] border-white/10 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-slate-300 font-mono tabular-nums">
-                  {bentoSlayStep === 0 && 'Step 1 · Review ₹1,500/mo recurring renewal'}
-                  {bentoSlayStep === 1 && 'Step 2 · Reason recorded: Rarely or never used'}
-                  {bentoSlayStep === 2 && 'Step 3 · Revoking billing authorization...'}
-                  {bentoSlayStep === 3 && 'Step 4 · +₹18,000/yr locked into Savings Ledger'}
-                </p>
-              </div>
-            </Card>
-
-            {/* Remaining 6 Tilt Feature Cards in 3x2 Precision Grid */}
-            {FEATURES.filter((_, i) => i !== 0 && i !== 2).map((feat) => (
-              <div key={feat.title} className="lg:col-span-4">
-                <TiltFeatureCard
-                  title={feat.title}
-                  description={feat.description}
-                  icon={feat.icon}
-                  reducedMotion={reducedMotion}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section (Emerald hue shift) */}
+      {/* ========================================================================
+          SECTION 04: PITCH-BLACK PRICING LEDGER & MONUMENTAL FOOTER
+      ======================================================================== */}
       <section
         id="pricing"
-        className="py-24 px-4 sm:px-6 bg-gradient-to-b from-transparent via-[#10B981]/[0.05] to-transparent"
+        className="scroll-mt-16 relative z-10 bg-black text-[#F4F3EE] pt-20 sm:pt-28 pb-12 px-5 sm:px-8 lg:px-12 border-t border-white/15"
       >
-        <div className="mx-auto max-w-6xl space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="mx-auto max-w-[1440px]">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-12">
             <div>
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#34D399]">
-                Transparent Plans
-              </p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                Start free. Upgrade only if you want deeper automation.
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#10D48E]">
+                04 · Transparent Pricing
+              </span>
+              <h2 className="mt-2 font-[var(--ss-font-display)] text-3xl sm:text-5xl font-extrabold tracking-tight">
+                Slay ₹18,000+ a year. Keep every rupee.
               </h2>
             </div>
 
-            {/* Working Monthly / Yearly Toggle with Sliding Spring Indicator */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0B1020] border border-white/10 self-start">
+            <div className="inline-flex border border-white/25">
               <button
                 type="button"
-                onClick={(e) => {
-                  triggerRipple(e);
-                  setAnnualBilling(false);
+                onClick={() => {
+                  soundEngine.playClick();
+                  setYearlyBilling(false);
                 }}
-                className={`relative overflow-hidden px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] whitespace-nowrap shrink-0 ${
-                  !annualBilling ? 'text-white' : 'text-slate-400 hover:text-white'
+                className={`px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  !yearlyBilling
+                    ? 'bg-[#F4F3EE] text-[#08090B] font-bold'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                {!annualBilling && (
-                  <motion.span
-                    layoutId="pricing-billing-indicator"
-                    transition={reducedMotion ? { duration: 0 } : SPRINGS.snappy}
-                    className="absolute inset-0 rounded-lg bg-[#121A33] border border-white/15"
-                    aria-hidden="true"
-                  />
-                )}
-                <RippleLayer ripples={ripples} colorClassName="bg-white/15" />
-                <span className="relative z-10">Monthly</span>
+                Monthly
               </button>
               <button
                 type="button"
-                onClick={(e) => {
-                  triggerRipple(e);
-                  setAnnualBilling(true);
+                onClick={() => {
+                  soundEngine.playClick();
+                  setYearlyBilling(true);
                 }}
-                className={`relative overflow-hidden px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] whitespace-nowrap shrink-0 ${
-                  annualBilling ? 'text-white' : 'text-slate-400 hover:text-white'
+                className={`px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  yearlyBilling
+                    ? 'bg-[#10D48E] text-[#08090B] font-bold'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                {annualBilling && (
-                  <motion.span
-                    layoutId="pricing-billing-indicator"
-                    transition={reducedMotion ? { duration: 0 } : SPRINGS.snappy}
-                    className="absolute inset-0 rounded-lg bg-[#121A33] border border-white/15"
-                    aria-hidden="true"
-                  />
-                )}
-                <RippleLayer ripples={ripples} colorClassName="bg-white/15" />
-                <span className="relative z-10">Yearly</span>
-                <Badge variant="emerald" size="sm" className="relative z-10">
-                  Save 33%
-                </Badge>
+                Yearly · Save 33%
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <Card interactive className="p-6 flex flex-col justify-between gap-6">
-              <div className="relative z-10">
-                <h3 className="text-lg font-semibold text-white">Free</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  For personal subscription tracking
-                </p>
-                <div className="mt-5 flex items-baseline gap-1">
-                  <span className="font-mono tabular-nums text-4xl font-bold text-white">
-                    ₹0
-                  </span>
-                  <span className="text-xs text-slate-400">/ forever</span>
-                </div>
-                <ul className="mt-6 space-y-2.5 text-sm text-slate-300">
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Up to 15 active subscriptions</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Vampire score & risk alerts</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Local encrypted browser storage</span>
-                  </li>
-                </ul>
-              </div>
-              <Button variant="secondary" onClick={onLaunchApp} className="relative z-10">
-                Get Started Free
-              </Button>
-            </Card>
-
-            <Card
-              raised
-              interactive
-              className="p-6 flex flex-col justify-between gap-6 border-[#7C3AED]/45"
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#7C3AED] to-transparent"
-              />
-              <div className="relative z-10">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold text-white">Plus</h3>
-                  <Badge variant="violet">Most Popular</Badge>
-                </div>
-                <p className="text-xs text-slate-400 mt-1">
-                  For households and multi-device users
-                </p>
-                <div className="mt-5 flex items-baseline gap-1.5 h-10 overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={annualBilling ? 'plus-yr' : 'plus-mo'}
-                      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-                      transition={{ duration: DURATIONS.micro, ease: EASINGS.decelerate }}
-                      className="font-mono tabular-nums text-4xl font-bold text-white"
-                    >
-                      {annualBilling ? '₹799' : '₹99'}
-                    </motion.span>
-                  </AnimatePresence>
-                  <span className="text-xs text-slate-400">
-                    {annualBilling ? '/ yr' : '/ mo'}
-                  </span>
-                </div>
-                <ul className="mt-6 space-y-2.5 text-sm text-slate-300">
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Unlimited subscriptions & saved views</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Automated vampire radar sweeps</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Multi-currency live conversion</span>
-                  </li>
-                </ul>
-              </div>
-              <Button variant="primary" magnetic onClick={onLaunchApp} className="relative z-10">
-                Launch Plus Workspace
-              </Button>
-            </Card>
-
-            <Card interactive className="p-6 flex flex-col justify-between gap-6">
-              <div className="relative z-10">
-                <h3 className="text-lg font-semibold text-white">Pro</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  For freelancers & studio teams
-                </p>
-                <div className="mt-5 flex items-baseline gap-1.5 h-10 overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={annualBilling ? 'pro-yr' : 'pro-mo'}
-                      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-                      transition={{ duration: DURATIONS.micro, ease: EASINGS.decelerate }}
-                      className="font-mono tabular-nums text-4xl font-bold text-white"
-                    >
-                      {annualBilling ? '₹1,499' : '₹199'}
-                    </motion.span>
-                  </AnimatePresence>
-                  <span className="text-xs text-slate-400">
-                    {annualBilling ? '/ yr' : '/ mo'}
-                  </span>
-                </div>
-                <ul className="mt-6 space-y-2.5 text-sm text-slate-300">
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Everything in Plus</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Price hike trend forensics</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#34D399]" />
-                    <span>Bulk slay & tax-ready export</span>
-                  </li>
-                </ul>
-              </div>
-              <Button variant="outline" onClick={onLaunchApp} className="relative z-10">
-                Try Pro Now
-              </Button>
-            </Card>
-          </div>
-
-          <Card className="p-5 border-[#10B981]/30 bg-[#10B981]/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#10B981]/20 text-[#34D399] shrink-0">
-                <Zap className="h-5 w-5" />
-              </div>
+          {/* 3-Column Architectural Pricing Ledger */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 border border-white/20">
+            {/* Free Plan */}
+            <div className="p-7 sm:p-9 border-b lg:border-b-0 lg:border-r border-white/20 flex flex-col justify-between gap-8">
               <div>
-                <p className="text-sm font-semibold text-white">
-                  Zero Success-Fee Guarantee
+                <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-zinc-400">
+                  <span>01 · Free</span>
+                  <span>Starter</span>
+                </div>
+                <p className="mt-5 font-[var(--ss-font-display)] text-5xl font-extrabold tabular-nums">
+                  ₹0{' '}
+                  <span className="font-mono text-xs font-normal uppercase text-zinc-400">
+                    / forever
+                  </span>
                 </p>
-                <p className="text-xs text-slate-300">
-                  You keep 100% of every rupee saved from slain subscriptions. We never take a cut of your recovered funds.
+                <p className="mt-2 text-sm text-zinc-400">
+                  Audit your core recurring bills with full local privacy.
                 </p>
+
+                <ul className="mt-6 space-y-3 text-sm text-zinc-300">
+                  {[
+                    'Track up to 12 subscriptions',
+                    'Vampire Radar & Risk Score',
+                    'Guided 4-Step Slay Machine',
+                    '100% local browser persistence',
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-[#10D48E] shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onLaunchApp('free');
+                }}
+                className="w-full border border-white/25 hover:border-white py-3.5 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                Start Free
+              </button>
+            </div>
+
+            {/* Plus Plan — Inverted Stark Bone Architectural Highlight */}
+            <div className="p-7 sm:p-9 border-b lg:border-b-0 lg:border-r border-white/20 bg-[#F4F3EE] text-[#08090B] flex flex-col justify-between gap-8">
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em]">
+                  <span className="font-bold">02 · Plus</span>
+                  <span className="bg-[#D9381E] text-[#F4F3EE] px-2 py-0.5 text-[10px] font-bold">
+                    Most Popular
+                  </span>
+                </div>
+                <p className="mt-5 font-[var(--ss-font-display)] text-5xl font-extrabold tabular-nums">
+                  {yearlyBilling ? '₹66' : '₹99'}{' '}
+                  <span className="font-mono text-xs font-normal uppercase text-[#08090B]/70">
+                    / mo
+                  </span>
+                </p>
+                <p className="mt-2 text-sm text-[#08090B]/75">
+                  Full automation, multi-currency clarity, and 72h trial warnings.
+                </p>
+
+                <ul className="mt-6 space-y-3 text-sm text-[#08090B]">
+                  {[
+                    'Unlimited active & slain plans',
+                    'Instant INR · USD · EUR engine',
+                    '72h Trial conversion warnings',
+                    'Saved Views & Bulk Slay actions',
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-[#09744F] shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPing();
+                  onLaunchApp('plus');
+                }}
+                className="w-full bg-[#08090B] text-[#F4F3EE] hover:bg-black/85 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                Start 14-Day Plus Trial -&gt;
+              </button>
+            </div>
+
+            {/* Pro Plan */}
+            <div className="p-7 sm:p-9 flex flex-col justify-between gap-8">
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-zinc-400">
+                  <span>03 · Pro</span>
+                  <span>Household</span>
+                </div>
+                <p className="mt-5 font-[var(--ss-font-display)] text-5xl font-extrabold tabular-nums">
+                  {yearlyBilling ? '₹133' : '₹199'}{' '}
+                  <span className="font-mono text-xs font-normal uppercase text-zinc-400">
+                    / mo
+                  </span>
+                </p>
+                <p className="mt-2 text-sm text-zinc-400">
+                  Household workspaces, price-hike history, and CSV exports.
+                </p>
+
+                <ul className="mt-6 space-y-3 text-sm text-zinc-300">
+                  {[
+                    'Everything in SubSlayer Plus',
+                    'Shared household audit workspace',
+                    'Price-hike trend sparkline ledger',
+                    'Full CSV / JSON ledger exports',
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-[#38BDF8] shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onLaunchApp('pro');
+                }}
+                className="w-full border border-white/25 hover:border-white py-3.5 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                Get Pro
+              </button>
+            </div>
+          </div>
+
+          <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
+            Zero Success-Fee Guarantee · Local-First Privacy · Cancel Anytime
+          </p>
+
+          {/* Monumental Architectural Footer (Der Baukasten Scale) */}
+          <footer className="mt-20 pt-10 border-t border-white/15">
+            <div className="flex flex-wrap items-center justify-between gap-6 mb-10">
+              <div className="flex flex-wrap items-center gap-6 font-mono text-xs uppercase tracking-[0.16em] text-zinc-400">
+                {NAV_LINKS.map((link) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => scrollToSection(link.id)}
+                    className="hover:text-[#F4F3EE] transition-colors cursor-pointer"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenSandbox();
+                  }}
+                  className="hover:text-[#F4F3EE] transition-colors cursor-pointer"
+                >
+                  UI Sandbox
+                </button>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  className="font-mono text-xs uppercase tracking-[0.16em] text-zinc-400 hover:text-white cursor-pointer"
+                >
+                  {soundEnabled ? 'Sound On' : 'Sound Off'}
+                </button>
+                <span className="font-mono text-xs text-zinc-500">·</span>
+                <span className="font-mono text-xs uppercase tracking-[0.16em] text-zinc-500">
+                  SubSlayer Atelier
+                </span>
               </div>
             </div>
-            <Badge variant="emerald" size="md">
-              100% Savings Yours
-            </Badge>
-          </Card>
-        </div>
-      </section>
 
-      {/* Final CTA Band */}
-      <section className="py-20 px-4 sm:px-6">
-        <div className="mx-auto max-w-5xl">
-          <Card raised spotlight className="p-8 sm:p-12 text-center space-y-5 border-[#7C3AED]/35">
-            <h2 className="relative z-10 text-3xl sm:text-4xl font-bold text-white tracking-tight text-balance">
-              Ready to see which subscriptions are quietly draining your month?
-            </h2>
-            <p className="relative z-10 text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
-              Jump straight into the live SubSlayer command center pre-loaded with realistic plans and run your first Vampire Scan.
-            </p>
-            <div className="relative z-10 pt-2 flex justify-center">
-              <Button
-                size="lg"
-                variant="primary"
-                magnetic
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-                onClick={onLaunchApp}
-              >
-                Launch SubSlayer
-              </Button>
+            <div className="overflow-hidden">
+              <p className="font-[var(--ss-font-display)] font-extrabold text-[clamp(3.2rem,14vw,12rem)] leading-[0.84] tracking-[-0.05em] text-[#F4F3EE] select-none">
+                Sub<span className="text-[#D9381E]">Slayer</span>
+              </p>
             </div>
-          </Card>
+          </footer>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="border-t border-white/[0.08] py-8 px-4 sm:px-6">
-        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div className="flex items-center gap-2 text-slate-300 font-medium">
-            <SubSlayerLogo size="sm" />
-            <span>·</span>
-            <span>Subscription Intelligence</span>
-          </div>
-          <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={() => scrollToSection('features')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('pricing')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Pricing
-            </button>
-            <button
-              type="button"
-              onClick={onOpenSandbox}
-              className="text-[#22D3EE] hover:text-white transition-colors cursor-pointer"
-            >
-              UI Sandbox
-            </button>
-            <button
-              type="button"
-              onClick={onLaunchApp}
-              className="text-[#C4B5FD] hover:text-white transition-colors cursor-pointer"
-            >
-              Open App
-            </button>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };

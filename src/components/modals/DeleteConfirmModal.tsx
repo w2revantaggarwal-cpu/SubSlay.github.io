@@ -46,12 +46,14 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
       }
     >
       {subscription && (
-        <div className="glass-panel rounded-xl p-4 flex items-center justify-between gap-3">
+        <div className="border border-white/15 bg-[#08090B] p-4 flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-white">{subscription.name}</p>
-            <p className="text-xs text-slate-400 mt-0.5">{subscription.category}</p>
+            <p className="text-sm font-semibold text-[#F4F3EE]">{subscription.name}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400 mt-0.5">
+              {subscription.category}
+            </p>
           </div>
-          <span className="font-mono tabular-nums text-sm font-semibold text-[#FF6B86]">
+          <span className="font-mono tabular-nums text-sm font-semibold text-[#FF8C7A]">
             {formatCurrency(subscription.cost, currency)}/{subscription.billingCycle}
           </span>
         </div>

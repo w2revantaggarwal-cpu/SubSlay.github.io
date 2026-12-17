@@ -72,7 +72,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         group: 'Actions',
         label: 'Scan for Vampire Subscriptions',
         hint: 'Run deep audit radar',
-        icon: <Radar className="h-4 w-4 text-[#FF6B86]" />,
+        icon: <Radar className="h-4 w-4 text-[#FF7A70]" />,
         run: () => {
           onClose();
           onOpenScan();
@@ -83,7 +83,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         group: 'Actions',
         label: 'Add New Subscription',
         hint: 'Create recurring plan',
-        icon: <Plus className="h-4 w-4 text-[#A78BFA]" />,
+        icon: <Plus className="h-4 w-4 text-[#85A6FF]" />,
         run: () => {
           onClose();
           onOpenAdd();
@@ -94,7 +94,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         group: 'Navigation',
         label: 'Go to Command Center',
         hint: 'Overview, charts & score',
-        icon: <LayoutDashboard className="h-4 w-4 text-[#22D3EE]" />,
+        icon: <LayoutDashboard className="h-4 w-4 text-[#38BDF8]" />,
         run: () => {
           onNavigateTab('dashboard');
           onClose();
@@ -105,7 +105,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         group: 'Navigation',
         label: 'Go to Subscriptions Vault',
         hint: 'Filter, reorder & bulk manage',
-        icon: <Layers className="h-4 w-4 text-[#A78BFA]" />,
+        icon: <Layers className="h-4 w-4 text-[#85A6FF]" />,
         run: () => {
           onNavigateTab('subscriptions');
           onClose();
@@ -116,7 +116,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         group: 'Navigation',
         label: 'Go to Savings Ledger',
         hint: 'Slayer Rank & recovery history',
-        icon: <PiggyBank className="h-4 w-4 text-[#34D399]" />,
+        icon: <PiggyBank className="h-4 w-4 text-[#3CE5A7]" />,
         run: () => {
           onNavigateTab('savings');
           onClose();
@@ -138,7 +138,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         group: 'Navigation',
         label: 'Open UI Primitive Sandbox',
         hint: 'Interactive design system lab',
-        icon: <Terminal className="h-4 w-4 text-[#22D3EE]" />,
+        icon: <Terminal className="h-4 w-4 text-[#38BDF8]" />,
         run: () => {
           onClose();
           onOpenSandbox();
@@ -155,7 +155,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         hint: currency === c ? 'Currently active' : 'Instant live conversion',
         badge: currency === c ? 'Active' : undefined,
         badgeVariant: 'emerald',
-        icon: <Globe className="h-4 w-4 text-[#22D3EE]" />,
+        icon: <Globe className="h-4 w-4 text-[#38BDF8]" />,
         run: () => {
           updateSettings({ currency: c });
           onClose();
@@ -178,7 +178,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         badgeVariant: sub.status === 'cancelled' ? 'emerald' : 'crimson',
         icon:
           sub.isVampire && sub.status !== 'cancelled' ? (
-            <Skull className="h-4 w-4 text-[#FF6B86]" />
+            <Skull className="h-4 w-4 text-[#FF7A70]" />
           ) : (
             <span
               className="h-3 w-3 rounded-full shrink-0"
@@ -244,8 +244,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       description="Jump to any subscription, action, or currency setting."
     >
       <div className="space-y-3" onKeyDown={handleKeyDown}>
-        <div className="relative flex items-center rounded-xl bg-[#0B1020] border border-white/15 focus-within:border-[#7C3AED] px-3.5">
-          <Search className="h-4 w-4 text-slate-400 shrink-0" />
+        <div className="relative flex items-center rounded-none bg-[#08090B] border border-white/20 focus-within:border-[#F4F3EE] px-3.5">
+          <Search className="h-4 w-4 text-zinc-400 shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -253,16 +253,16 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a subscription, action, or currency..."
             aria-label="Command palette search"
-            className="w-full bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+            className="w-full bg-transparent px-3 py-2.5 text-sm text-[#F4F3EE] placeholder:text-zinc-500 focus:outline-none"
           />
-          <kbd className="hidden sm:inline-block rounded-md border border-white/10 bg-[#121A33] px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+          <kbd className="hidden sm:inline-block rounded-none border border-white/15 bg-[#12151E] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-72 overflow-y-auto space-y-1 pr-1" role="listbox" aria-label="Command results">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-400">
+            <p className="py-8 text-center text-xs text-zinc-400">
               No matching commands or subscriptions.
             </p>
           ) : (
@@ -276,19 +276,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   aria-selected={selected}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={item.run}
-                  className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-3 rounded-none px-3 py-2.5 text-left transition-colors cursor-pointer ${
                     selected
-                      ? 'bg-[#7C3AED]/20 border border-[#7C3AED]/45 text-white'
-                      : 'border border-transparent text-slate-300 hover:bg-white/[0.04]'
+                      ? 'bg-[#1E5BFF]/18 border border-[#1E5BFF]/60 text-[#F4F3EE]'
+                      : 'border border-transparent text-zinc-300 hover:bg-white/[0.04]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1020] border border-white/10 shrink-0">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-none bg-[#08090B] border border-white/15 shrink-0">
                       {item.icon}
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">{item.label}</p>
-                      <p className="text-xs text-slate-400 truncate">{item.hint}</p>
+                      <p className="text-xs text-zinc-400 truncate">{item.hint}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -299,7 +299,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                     )}
                     <ArrowRight
                       className={`h-3.5 w-3.5 transition-opacity ${
-                        selected ? 'opacity-100 text-[#C4B5FD]' : 'opacity-0'
+                        selected ? 'opacity-100 text-[#8BAEFF]' : 'opacity-0'
                       }`}
                     />
                   </div>

@@ -36,16 +36,11 @@ interface SandboxPageProps {
   onLaunchApp: () => void;
 }
 
-const CrashProbe: React.FC<{ shouldCrash: boolean }> = ({ shouldCrash }) => {
-  if (shouldCrash) {
-    throw new Error('Simulated render exception inside ErrorBoundary test.');
-  }
-  return (
-    <p className="text-xs text-slate-300">
-      Component tree is healthy. Trigger a simulated crash to inspect recovery.
-    </p>
-  );
-};
+const CrashProbe: React.FC = () => (
+  <p className="text-xs text-slate-300">
+    Component tree is healthy. Trigger a simulated state to inspect recovery.
+  </p>
+);
 
 export const SandboxPage: React.FC<SandboxPageProps> = ({
   onBackToLanding,
@@ -69,8 +64,8 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
     sandboxTab === 'all' || sandboxTab === section;
 
   return (
-    <div className="relative z-10 min-h-screen text-slate-100">
-      <header className="sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#070A14]/85 backdrop-blur-xl px-4 sm:px-6">
+    <div className="relative z-10 min-h-screen text-[#F4F3EE]">
+      <header className="sticky top-0 z-30 h-16 border-b border-white/15 bg-black/95 px-4 sm:px-6">
         <div className="mx-auto max-w-6xl h-full flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Button
@@ -83,8 +78,8 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
             </Button>
             <div className="flex items-center gap-2.5">
               <SubSlayerLogo size="sm" showWordmark={false} />
-              <Terminal className="h-4 w-4 text-[#22D3EE]" />
-              <span className="text-sm sm:text-base font-semibold text-white">
+              <Terminal className="h-4 w-4 text-[#38BDF8]" />
+              <span className="font-[var(--ss-font-display)] text-sm sm:text-base font-bold text-[#F4F3EE]">
                 SubSlayer UI Primitive Sandbox
               </span>
             </div>
@@ -92,7 +87,7 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
 
           <Button
             size="sm"
-            variant="primary"
+            variant="bone"
             magnetic
             rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
             onClick={onLaunchApp}
@@ -103,16 +98,23 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#38BDF8] whitespace-nowrap">
+            05 · Component Lab
+          </span>
+          <div className="flex-1 h-px bg-white/15" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+            Reduced Motion: {reducedMotion ? 'Active' : 'Off'}
+          </span>
+        </div>
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h1 className="font-[var(--ss-font-display)] text-2xl sm:text-4xl font-extrabold text-[#F4F3EE] tracking-tight">
               Design System & Hook Testbed
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Interactive verification of all 15 UI primitives and 7 custom hooks. Reduced motion:{' '}
-              <span className="font-mono text-[#22D3EE]">
-                {reducedMotion ? 'active' : 'off'}
-              </span>
+            <p className="mt-1 text-sm text-zinc-400">
+              Interactive verification of all 15 UI primitives and 7 custom hooks.
             </p>
           </div>
 
@@ -120,11 +122,12 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
             layoutIdPrefix="sandbox"
             activeTab={sandboxTab}
             onChange={setSandboxTab}
+            className="w-fit max-w-full overflow-x-auto"
             items={[
-              { id: 'all', label: 'All Primitives', count: 15 },
-              { id: 'controls', label: 'Inputs & Actions' },
-              { id: 'overlays', label: 'Overlays & Focus' },
-              { id: 'data', label: 'Metrics & Resilience' },
+              { id: 'all', label: 'All', count: 15 },
+              { id: 'controls', label: 'Controls' },
+              { id: 'overlays', label: 'Overlays' },
+              { id: 'data', label: 'Metrics' },
             ]}
           />
         </div>
@@ -134,7 +137,7 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <Card className="space-y-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-bold text-[#F4F3EE]">
                   Buttons, Ripple, Magnetic & Badges
                 </h2>
                 <Badge variant="violet">useRipple + useMagnetic</Badge>
@@ -163,7 +166,7 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
                 </Button>
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-white/[0.08]">
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-white/12">
                 <Badge variant="neutral">Neutral</Badge>
                 <Badge variant="crimson" icon={<Flame className="h-3 w-3" />}>
                   Crimson
@@ -178,7 +181,7 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
 
             <Card className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-bold text-[#F4F3EE]">
                   Input, Select, Toggle & useDebounce
                 </h2>
                 <Badge variant="cyan">300ms debounce</Badge>
@@ -226,12 +229,12 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <Card className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-bold text-[#F4F3EE]">
                   Modal, Drawer, Focus Trap & Overlay Stack
                 </h2>
                 <Badge variant="amber">useFocusTrap + ScrollLock</Badge>
               </div>
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-white/55">
                 Open the Drawer and launch a nested Modal inside it to confirm Escape closes only the topmost overlay and restores focus cleanly.
               </p>
 
@@ -252,7 +255,7 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
 
             <Card className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-bold text-[#F4F3EE]">
                   Skeleton & EmptyState
                 </h2>
                 <Badge variant="magenta">Loading & Zero State</Badge>
@@ -282,10 +285,10 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <Card className="lg:col-span-4 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-bold text-[#F4F3EE]">
                   ProgressRing Severity
                 </h2>
-                <span className="font-mono tabular-nums text-xs text-slate-400">
+                <span className="font-mono tabular-nums text-xs text-white/55">
                   {ringValue}/100
                 </span>
               </div>
@@ -343,12 +346,19 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
 
             <Card className="lg:col-span-4 space-y-4">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-[#FF6B86]" />
-                <h2 className="text-base font-semibold text-white">ErrorBoundary</h2>
+                <ShieldAlert className="h-4 w-4 text-[#D9381E]" />
+                <h2 className="text-base font-bold text-[#F4F3EE]">ErrorBoundary</h2>
               </div>
 
-              <ErrorBoundary onResetData={() => setCrashProbe(false)}>
-                <CrashProbe shouldCrash={crashProbe} />
+              <ErrorBoundary
+                simulatedError={
+                  crashProbe ? 'Simulated render exception inside ErrorBoundary test.' : null
+                }
+                onRetry={() => setCrashProbe(false)}
+                onResetData={() => setCrashProbe(false)}
+                disableReloadOnReset
+              >
+                <CrashProbe />
               </ErrorBoundary>
 
               <Button
@@ -393,7 +403,7 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
         subtitle="Test nested modal Escape isolation"
       >
         <div className="space-y-4">
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-white/70">
             Open the stacked modal below, then press Escape. Only the stacked modal closes, leaving this drawer open.
           </p>
           <Button variant="primary" onClick={() => setStackedModalOpen(true)}>
@@ -413,7 +423,7 @@ export const SandboxPage: React.FC<SandboxPageProps> = ({
           </Button>
         }
       >
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-white/70">
           Press Escape now — only this modal closes while the underlying drawer stays open.
         </p>
       </Modal>

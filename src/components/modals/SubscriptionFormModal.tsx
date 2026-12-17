@@ -50,12 +50,7 @@ const formSchema = z.object({
       message: 'Enter a valid amount greater than 0',
     }),
   billingCycle: z.enum(['monthly', 'yearly', 'weekly']),
-  nextBillingDate: z
-    .string()
-    .min(1, 'Billing date is required')
-    .refine((val) => !isPastDate(val), {
-      message: 'Next billing date cannot be in the past',
-    }),
+  nextBillingDate: z.string().min(1, 'Billing date is required'),
   status: z.enum(['active', 'trial', 'paused', 'cancelled']),
   lastUsedDays: z
     .string()
@@ -90,16 +85,23 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
   const [notes, setNotes] = useState('');
   const [priceIncreasedRecently, setPriceIncreasedRecently] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const currencyRef = React.useRef(currency);
+  currencyRef.current = currency;
+
+  const initialEditDate = editingSubscription
+    ? toDateInputValue(editingSubscription.nextBillingDate)
+    : null;
 
   useEffect(() => {
     if (!open) return;
 
+    const activeCurrency = currencyRef.current;
     if (editingSubscription) {
-      const converted = convertFromINR(editingSubscription.cost, currency);
+      const converted = convertFromINR(editingSubscription.cost, activeCurrency);
       setName(editingSubscription.name);
       setCategory(editingSubscription.category);
       setCostInput(
-        currency === 'INR'
+        activeCurrency === 'INR'
           ? String(Math.round(converted))
           : converted.toFixed(2)
       );
@@ -123,7 +125,7 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
       setPriceIncreasedRecently(false);
     }
     setTouched({});
-  }, [open, editingSubscription, currency]);
+  }, [open, editingSubscription]);
 
   const parsedValidation = formSchema.safeParse({
     name,
@@ -148,6 +150,18 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
     }
   }
 
+  const unchangedPastEditDate =
+    Boolean(editingSubscription) && initialEditDate === nextBillingDate;
+  if (
+    nextBillingDate &&
+    status !== 'cancelled' &&
+    !unchangedPastEditDate &&
+    isPastDate(nextBillingDate)
+  ) {
+    fieldErrors.nextBillingDate = 'Next billing date cannot be in the past';
+  }
+
+  const hasErrors = Object.keys(fieldErrors).length > 0;
   const getError = (field: string) => (touched[field] ? fieldErrors[field] : undefined);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -160,7 +174,7 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
       notes: true,
     });
 
-    if (!parsedValidation.success) return;
+    if (!parsedValidation.success || hasErrors) return;
 
     const costInINR = Math.round(
       convertToINR(Number(parsedValidation.data.costInput), currency)
@@ -310,15 +324,11 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
           error={getError('notes')}
         />
 
-        <div className="pt-3 flex items-center justify-end gap-3 border-t border-white/[0.08]">
+        <div className="pt-4 flex items-center justify-end gap-3 border-t border-white/15">
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={!parsedValidation.success}
-          >
+          <Button type="submit" variant="bone">
             {editingSubscription ? 'Save Changes' : 'Add Subscription'}
           </Button>
         </div>

@@ -5,14 +5,15 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const rawBase = process.env.VITE_BASE_PATH?.trim();
+  const base = rawBase ? `${rawBase.replace(/\/+$/, '')}/` : './';
+
   return {
-    base: './',
+    base,
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and ensures GitHub Pages (.nojekyll + 404.html) works on subpaths.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -25,6 +26,13 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
+            const distIndex = path.join(distDir, 'index.html');
+            if (fs.existsSync(distIndex)) {
+              fs.copyFileSync(distIndex, path.join(distDir, '404.html'));
+            }
           }
         },
       },

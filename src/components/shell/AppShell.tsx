@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { Subscription } from '@/src/types/subscription';
 import { useSubSlayerStore } from '@/src/store/useSubSlayerStore';
 import { useReducedMotion } from '@/src/hooks';
@@ -120,44 +120,41 @@ export const AppShell: React.FC<AppShellProps> = ({
         />
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-10 max-w-7xl w-full mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: DURATIONS.short, ease: EASINGS.decelerate }}
-            >
-              {activeTab === 'dashboard' && (
-                <DashboardPage
-                  onReviewSubscription={(sub) => setDrawerSubId(sub.id)}
-                  onSlaySubscription={(sub) => setSlayingSub(sub)}
-                  onOpenScan={() => setScanOpen(true)}
-                  onNavigateTab={setActiveTab}
-                />
-              )}
+          <motion.div
+            key={activeTab}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reducedMotion ? 0 : DURATIONS.micro, ease: EASINGS.decelerate }}
+          >
+            {activeTab === 'dashboard' && (
+              <DashboardPage
+                onReviewSubscription={(sub) => setDrawerSubId(sub.id)}
+                onSlaySubscription={(sub) => setSlayingSub(sub)}
+                onOpenScan={() => setScanOpen(true)}
+                onNavigateTab={setActiveTab}
+              />
+            )}
 
-              {activeTab === 'subscriptions' && (
-                <SubscriptionsPage
-                  onOpenAdd={openAddModal}
-                  onEditSubscription={openEditModal}
-                  onReviewSubscription={(sub) => setDrawerSubId(sub.id)}
-                  onSlaySubscription={(sub) => setSlayingSub(sub)}
-                  onDeleteSubscription={(sub) => setDeletingSub(sub)}
-                />
-              )}
+            {activeTab === 'subscriptions' && (
+              <SubscriptionsPage
+                onOpenAdd={openAddModal}
+                onEditSubscription={openEditModal}
+                onReviewSubscription={(sub) => setDrawerSubId(sub.id)}
+                onSlaySubscription={(sub) => setSlayingSub(sub)}
+                onDeleteSubscription={(sub) => setDeletingSub(sub)}
+              />
+            )}
 
-              {activeTab === 'savings' && (
-                <SavingsPage
-                  onGoToSubscriptions={() => setActiveTab('subscriptions')}
-                />
-              )}
+            {activeTab === 'savings' && (
+              <SavingsPage
+                onGoToSubscriptions={() => setActiveTab('subscriptions')}
+              />
+            )}
 
-              {activeTab === 'settings' && (
-                <SettingsPage onOpenSandbox={onOpenSandbox} />
-              )}
-            </motion.div>
-          </AnimatePresence>
+            {activeTab === 'settings' && (
+              <SettingsPage onOpenSandbox={onOpenSandbox} />
+            )}
+          </motion.div>
         </main>
       </div>
 

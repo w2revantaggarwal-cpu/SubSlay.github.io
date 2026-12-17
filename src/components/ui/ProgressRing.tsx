@@ -17,19 +17,19 @@ export interface ProgressRingProps {
 }
 
 function interpolateSeverityColor(ratio: number): string {
-  // 0 -> emerald #10B981, 0.5 -> amber #F59E0B, 1 -> crimson #FF2D55
+  // 0 -> jade #10D48E, 0.5 -> ochre #E3A018, 1 -> vermilion #D9381E
   const clamped = Math.max(0, Math.min(1, ratio));
   if (clamped <= 0.5) {
     const t = clamped / 0.5;
-    const r = Math.round(16 + (245 - 16) * t);
-    const g = Math.round(185 + (158 - 185) * t);
-    const b = Math.round(129 + (11 - 129) * t);
+    const r = Math.round(16 + (227 - 16) * t);
+    const g = Math.round(212 + (160 - 212) * t);
+    const b = Math.round(142 + (24 - 142) * t);
     return `rgb(${r}, ${g}, ${b})`;
   }
   const t = (clamped - 0.5) / 0.5;
-  const r = Math.round(245 + (255 - 245) * t);
-  const g = Math.round(158 + (45 - 158) * t);
-  const b = Math.round(11 + (85 - 11) * t);
+  const r = Math.round(227 + (217 - 227) * t);
+  const g = Math.round(160 + (56 - 160) * t);
+  const b = Math.round(24 + (30 - 24) * t);
   return `rgb(${r}, ${g}, ${b})`;
 }
 
@@ -54,7 +54,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   const dashOffset = circumference * (1 - ratio);
 
   const strokeColor =
-    color ?? (interpolateSeverity ? interpolateSeverityColor(ratio) : '#7C3AED');
+    color ?? (interpolateSeverity ? interpolateSeverityColor(ratio) : '#1E5BFF');
 
   return (
     <div
@@ -74,7 +74,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.08)"
+          stroke="rgba(244, 243, 238, 0.08)"
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -84,7 +84,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           fill="none"
           stroke={strokeColor}
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
           initial={
             reducedMotion
@@ -102,18 +102,18 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
 
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
         <span
-          className="font-mono tabular-nums text-2xl font-bold tracking-tight"
-          style={{ color: interpolateSeverity ? strokeColor : '#FFFFFF' }}
+          className="font-[var(--ss-font-display)] tabular-nums text-3xl font-extrabold tracking-tight"
+          style={{ color: interpolateSeverity ? strokeColor : '#F4F3EE' }}
         >
           {Math.round(safeValue)}
         </span>
         {label && (
-          <span className="mt-0.5 text-[11px] font-medium text-slate-300 leading-tight">
+          <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-300 leading-tight">
             {label}
           </span>
         )}
         {sublabel && (
-          <span className="text-[10px] text-slate-400 leading-tight">
+          <span className="mt-0.5 text-[10px] text-zinc-400 leading-tight">
             {sublabel}
           </span>
         )}

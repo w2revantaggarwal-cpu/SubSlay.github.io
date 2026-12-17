@@ -88,7 +88,7 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
               <Button
                 size="sm"
                 variant="ghost"
-                className="text-[#FF6B86] hover:bg-[#FF2D55]/10"
+                className="text-[#FF7A70] hover:bg-[#FF453A]/10"
                 leftIcon={<Trash2 className="h-3.5 w-3.5" />}
                 onClick={() => onDelete(subscription)}
               >
@@ -144,20 +144,22 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
       }
     >
       {subscription && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Top Cost Summary */}
-          <div className="glass-panel rounded-2xl p-4 flex items-center justify-between gap-4">
+          <div className="border border-white/15 bg-[#08090B] rounded-none p-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs text-slate-400">Current plan cost</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                Current plan cost
+              </p>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-mono tabular-nums text-2xl font-bold text-white">
+                <span className="font-[var(--ss-font-display)] tabular-nums text-2xl font-extrabold text-[#F4F3EE]">
                   {formatCurrency(subscription.cost, currency)}
                 </span>
-                <span className="text-xs text-slate-400">
+                <span className="font-mono text-xs text-zinc-400">
                   / {subscription.billingCycle}
                 </span>
               </div>
-              <p className="mt-1 font-mono tabular-nums text-xs text-slate-400">
+              <p className="mt-1 font-mono tabular-nums text-xs text-zinc-400">
                 {formatCurrency(
                   getMonthlyCostINR(subscription.cost, subscription.billingCycle),
                   currency
@@ -185,15 +187,15 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
 
           {/* Vampire Reasons */}
           {subscription.isVampire && subscription.vampireReasons.length > 0 && (
-            <div className="rounded-2xl bg-[#FF2D55]/10 border border-[#FF2D55]/25 p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#FF6B86]">
+            <div className="rounded-none bg-[#D9381E]/12 border border-[#D9381E]/45 p-4">
+              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] font-semibold text-[#FF8C7A]">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>Vampire Signals Detected</span>
               </div>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-200">
+              <ul className="mt-2.5 space-y-1.5 text-xs text-zinc-200">
                 {subscription.vampireReasons.map((reason) => (
                   <li key={reason} className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF2D55] shrink-0" />
+                    <span className="h-1.5 w-1.5 rounded-none bg-[#D9381E] shrink-0" />
                     <span>{reason}</span>
                   </li>
                 ))}
@@ -202,9 +204,9 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
           )}
 
           {/* Price History Sparkline */}
-          <div className="glass-panel rounded-2xl p-4">
+          <div className="border border-white/15 bg-[#08090B] rounded-none p-4">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-slate-300">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
                 Price History
               </span>
               {subscription.priceIncreasedRecently && (
@@ -224,11 +226,11 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
                   </defs>
                   <RechartsTooltip
                     contentStyle={{
-                      backgroundColor: '#121A33',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      borderRadius: '0.75rem',
+                      backgroundColor: '#0B0C10',
+                      border: '1px solid rgba(244,243,238,0.22)',
+                      borderRadius: '0px',
                       fontSize: '12px',
-                      color: '#F1F5F9',
+                      color: '#F4F3EE',
                     }}
                     formatter={(_val, _name, item) => [
                       formatCurrency(
@@ -244,6 +246,7 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
                     stroke={subscription.color}
                     strokeWidth={2}
                     fill="url(#drawer-spark-grad)"
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -252,34 +255,34 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
 
           {/* Field Details Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="glass-panel rounded-xl p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <div className="border border-white/15 bg-[#08090B] rounded-none p-3.5">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
                 <Calendar className="h-3.5 w-3.5" />
                 <span>Next Billing</span>
               </div>
-              <p className="mt-1.5 text-sm font-medium text-white">
+              <p className="mt-1.5 text-sm font-semibold text-[#F4F3EE]">
                 {formatBillingDate(subscription.nextBillingDate)}
               </p>
-              <p className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
+              <p className="text-xs text-zinc-400 font-mono tabular-nums mt-0.5">
                 {daysUntil(subscription.nextBillingDate) >= 0
                   ? `In ${daysUntil(subscription.nextBillingDate)} days`
                   : `${Math.abs(daysUntil(subscription.nextBillingDate))}d ago`}
               </p>
             </div>
 
-            <div className="glass-panel rounded-xl p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <div className="border border-white/15 bg-[#08090B] rounded-none p-3.5">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
                 <Clock className="h-3.5 w-3.5" />
                 <span>Last Activity</span>
               </div>
-              <p className="mt-1.5 text-sm font-medium text-white font-mono tabular-nums">
+              <p className="mt-1.5 text-sm font-semibold text-[#F4F3EE] font-mono tabular-nums">
                 {subscription.lastUsedDays === 0
                   ? 'Used today'
                   : `${subscription.lastUsedDays} days ago`}
               </p>
               {typeof subscription.trialEndsInDays === 'number' &&
                 subscription.status === 'trial' && (
-                  <p className="text-xs text-[#FBBF24] mt-0.5">
+                  <p className="text-xs text-[#FBC55B] mt-0.5">
                     Trial ends in {subscription.trialEndsInDays}d
                   </p>
                 )}
@@ -288,9 +291,11 @@ export const SubscriptionDrawer: React.FC<SubscriptionDrawerProps> = ({
 
           {/* Notes */}
           {subscription.notes && (
-            <div className="glass-panel rounded-xl p-4">
-              <p className="text-xs font-medium text-slate-400 mb-1.5">Notes</p>
-              <p className="text-sm text-slate-200 leading-relaxed">
+            <div className="border border-white/15 bg-[#08090B] rounded-none p-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 mb-1.5">
+                Notes
+              </p>
+              <p className="text-sm text-zinc-200 leading-relaxed">
                 {subscription.notes}
               </p>
             </div>

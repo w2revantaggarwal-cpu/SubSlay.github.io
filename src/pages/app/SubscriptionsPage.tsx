@@ -135,9 +135,9 @@ const SubscriptionCardContent: React.FC<
           listMode
             ? 'flex-col sm:flex-row sm:items-center justify-between gap-4'
             : 'flex-col justify-between gap-4'
-        } ${selected ? 'border-[#7C3AED] bg-[#121A33]/90' : ''} ${
+        } ${selected ? 'border-[#1E5BFF] bg-[#12151E]' : ''} ${
           sub.isVampire && sub.status !== 'cancelled' && sub.status !== 'paused'
-            ? 'border-[#FF2D55]/30'
+            ? 'border-[#D9381E]/50'
             : ''
         }`}
       >
@@ -151,23 +151,25 @@ const SubscriptionCardContent: React.FC<
                   onToggleSelect(sub.id);
                 }}
                 aria-label={selected ? `Deselect ${sub.name}` : `Select ${sub.name}`}
-                className="relative overflow-hidden text-slate-400 hover:text-white transition-all hover:scale-110 active:scale-95 p-1 rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+                className="relative overflow-hidden text-zinc-400 hover:text-[#F4F3EE] transition-all hover:scale-110 active:scale-95 p-1 rounded-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5BFF]"
               >
                 <RippleLayer ripples={ripples} colorClassName="bg-white/20" />
                 {selected ? (
-                  <CheckSquare className="h-4 w-4 text-[#7C3AED] relative z-10" />
+                  <CheckSquare className="h-4 w-4 text-[#1E5BFF] relative z-10" />
                 ) : (
                   <Square className="h-4 w-4 relative z-10" />
                 )}
               </button>
 
               <span
-                className="h-2.5 w-2.5 rounded-full shrink-0"
+                className="h-2.5 w-2.5 rounded-none shrink-0"
                 style={{ backgroundColor: sub.color }}
                 aria-hidden="true"
               />
 
-              <span className="text-xs text-slate-400">{sub.category}</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
+                {sub.category}
+              </span>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -180,7 +182,7 @@ const SubscriptionCardContent: React.FC<
                   type="button"
                   aria-label={`Drag to reorder ${sub.name}`}
                   onPointerDown={(e) => dragHandleProps.start(e)}
-                  className="touch-none p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-grab active:cursor-grabbing"
+                  className="touch-none p-1.5 rounded-none text-zinc-400 hover:text-[#F4F3EE] hover:bg-white/[0.06] cursor-grab active:cursor-grabbing"
                 >
                   <GripVertical className="h-4 w-4" />
                 </button>
@@ -195,15 +197,15 @@ const SubscriptionCardContent: React.FC<
                 triggerRipple(e);
                 onReview(sub);
               }}
-              className="relative overflow-hidden flex items-center gap-2.5 text-left min-w-0 cursor-pointer rounded-lg pr-1 group/name"
+              className="relative overflow-hidden flex items-center gap-2.5 text-left min-w-0 cursor-pointer rounded-none pr-1 group/name"
             >
               <RippleLayer ripples={ripples} colorClassName="bg-white/15" />
               <span
-                className="relative z-10 flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold shrink-0 border border-white/15 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105"
+                className="relative z-10 flex h-8 w-8 items-center justify-center rounded-none font-mono text-xs font-bold shrink-0 border border-white/20 transition-transform duration-200 group-hover:scale-105"
                 style={{
                   backgroundColor: `${sub.color}22`,
                   color: sub.color,
-                  borderColor: `${sub.color}45`,
+                  borderColor: `${sub.color}55`,
                 }}
                 aria-hidden="true"
               >
@@ -214,20 +216,20 @@ const SubscriptionCardContent: React.FC<
                   .map((w) => w[0]?.toUpperCase())
                   .join('')}
               </span>
-              <span className="relative z-10 text-base font-semibold text-white group-hover/name:text-[#C4B5FD] transition-colors truncate">
+              <span className="relative z-10 font-[var(--ss-font-display)] text-base font-bold text-[#F4F3EE] group-hover/name:text-[#8BAEFF] transition-colors truncate">
                 {sub.name}
               </span>
             </button>
 
             <div className="text-right shrink-0">
-              <span className="font-mono tabular-nums text-lg font-bold text-white">
+              <span className="font-[var(--ss-font-display)] tabular-nums text-lg font-extrabold text-[#F4F3EE]">
                 {formatCurrency(sub.cost, currency)}
               </span>
-              <span className="text-xs text-slate-400">/{sub.billingCycle}</span>
+              <span className="font-mono text-[11px] text-zinc-400">/{sub.billingCycle}</span>
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="flex items-center justify-between text-xs text-zinc-400">
             <span>
               {sub.status === 'cancelled'
                 ? 'Cancelled'
@@ -239,7 +241,7 @@ const SubscriptionCardContent: React.FC<
           </div>
 
           {sub.isVampire && sub.vampireReasons.length > 0 && (
-            <p className="text-xs text-[#FF6B86] line-clamp-1">
+            <p className="text-xs text-[#FF8C7A] line-clamp-1">
               {sub.vampireReasons[0]}
             </p>
           )}
@@ -250,7 +252,7 @@ const SubscriptionCardContent: React.FC<
           className={`${
             listMode
               ? 'flex flex-wrap items-center gap-1.5 shrink-0'
-              : 'pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 md:opacity-75 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-200'
+              : 'pt-3 border-t border-white/12 flex flex-wrap items-center justify-between gap-2 md:opacity-80 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-200'
           }`}
         >
           <div className="flex items-center gap-1">
@@ -275,7 +277,7 @@ const SubscriptionCardContent: React.FC<
               size="sm"
               variant="ghost"
               aria-label={`Delete ${sub.name}`}
-              className="text-slate-400 hover:text-[#FF6B86]"
+              className="text-slate-400 hover:text-[#FF7A70]"
               onClick={() => onDelete(sub)}
             >
               <Trash2 className="h-3.5 w-3.5 transition-transform duration-150 group-hover:scale-110" />
@@ -539,10 +541,23 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
 
   return (
     <div className="space-y-5 pb-20">
+      {/* Architectural Section Band */}
+      <div className="flex items-center gap-4">
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#1E5BFF] whitespace-nowrap">
+          02 · Recurring Ledger
+        </span>
+        <div className="flex-1 h-px bg-white/15" />
+        <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400 whitespace-nowrap">
+          {subscriptions.length} Tracked Plans
+        </span>
+      </div>
+
       {/* Saved Views Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-400 mr-1">Saved Views:</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 mr-1">
+            Saved Views:
+          </span>
           {savedViews.map((view) => {
             const active =
               view.statusFilter === statusFilter &&
@@ -562,10 +577,10 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
                       setLayoutMode('grid');
                     }
                   }}
-                  className={`relative overflow-hidden px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer hover:-translate-y-[1px] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
+                  className={`relative overflow-hidden px-3 py-1.5 rounded-none font-mono text-[11px] uppercase tracking-[0.08em] border transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5BFF] ${
                     active
-                      ? 'bg-[#7C3AED]/25 border-[#7C3AED]/50 text-white'
-                      : 'bg-[#0B1020]/70 border-white/10 text-slate-300 hover:border-white/25'
+                      ? 'bg-[#1E5BFF]/20 border-[#1E5BFF] text-[#F4F3EE]'
+                      : 'bg-[#08090B] border-white/15 text-zinc-300 hover:border-white/35'
                   }`}
                 >
                   <RippleLayer ripples={ripples} colorClassName="bg-white/15" />
@@ -576,7 +591,7 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
                     type="button"
                     aria-label={`Delete saved view ${view.name}`}
                     onClick={() => deleteView(view.id)}
-                    className="ml-1 text-slate-500 hover:text-[#FF6B86] hover:scale-110 p-1 transition-transform cursor-pointer rounded"
+                    className="ml-1 text-zinc-500 hover:text-[#FF8C7A] p-1 transition-colors cursor-pointer"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -632,7 +647,7 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
                     type="button"
                     aria-label="Clear search"
                     onClick={() => setSearchInput('')}
-                    className="text-slate-400 hover:text-white cursor-pointer"
+                    className="text-zinc-400 hover:text-[#F4F3EE] cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -661,7 +676,7 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
               />
             </div>
 
-            <div className="inline-flex items-center p-1 rounded-xl bg-[#0B1020] border border-white/10">
+            <div className="inline-flex items-center p-1 rounded-none bg-[#08090B] border border-white/15">
               <Button
                 size="sm"
                 variant={layoutMode === 'grid' ? 'secondary' : 'ghost'}
@@ -685,7 +700,7 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
               variant="secondary"
               leftIcon={
                 allFilteredSelected ? (
-                  <CheckSquare className="h-4 w-4 text-[#7C3AED]" />
+                  <CheckSquare className="h-4 w-4 text-[#1E5BFF]" />
                 ) : (
                   <Square className="h-4 w-4" />
                 )
@@ -717,8 +732,8 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
           />
 
           {isReorderListActive && (
-            <span className="text-xs text-[#22D3EE]">
-              Drag the grip handle on any row to reorder — order persists automatically
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#7A9EFF]">
+              Drag grip handle to reorder · order persists automatically
             </span>
           )}
         </div>
@@ -795,8 +810,8 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
 
       {/* Floating Bulk Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-30 glass-raised rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3 shadow-2xl border border-[#7C3AED]/40 max-w-[calc(100vw-2rem)]">
-          <span className="font-mono tabular-nums text-xs font-semibold text-white px-2">
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-30 bg-[#0B0C10] rounded-none px-4 py-3 flex flex-wrap items-center gap-3 shadow-2xl border border-[#1E5BFF] max-w-[calc(100vw-2rem)]">
+          <span className="font-mono tabular-nums text-[11px] uppercase tracking-[0.14em] font-semibold text-[#F4F3EE] px-2">
             {selectedIds.length} selected
           </span>
           <Button
@@ -835,7 +850,7 @@ export const SubscriptionsPage: React.FC<SubscriptionsPageProps> = ({
             type="button"
             onClick={() => setSelectedIds([])}
             aria-label="Clear selection"
-            className="p-1.5 text-slate-400 hover:text-white hover:rotate-90 transition-all cursor-pointer"
+            className="p-1.5 rounded-none text-white/50 hover:text-[#F4F3EE] hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>

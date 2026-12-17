@@ -17,18 +17,18 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  neutral: 'bg-white/[0.06] text-slate-300 border-white/10',
-  crimson: 'bg-[#FF2D55]/15 text-[#FF6B86] border-[#FF2D55]/30',
-  emerald: 'bg-[#10B981]/15 text-[#34D399] border-[#10B981]/30',
-  violet: 'bg-[#7C3AED]/18 text-[#A78BFA] border-[#7C3AED]/35',
-  amber: 'bg-[#F59E0B]/15 text-[#FBBF24] border-[#F59E0B]/30',
-  cyan: 'bg-[#22D3EE]/15 text-[#67E8F9] border-[#22D3EE]/30',
-  magenta: 'bg-[#F472B6]/15 text-[#F9A8D4] border-[#F472B6]/30',
+  neutral: 'bg-white/[0.04] text-zinc-300 border-white/20',
+  crimson: 'bg-[#D9381E]/18 text-[#FF8C7A] border-[#D9381E]/55',
+  emerald: 'bg-[#10D48E]/15 text-[#3CE5A7] border-[#10D48E]/45',
+  violet: 'bg-[#1E5BFF]/18 text-[#8BAEFF] border-[#1E5BFF]/55',
+  amber: 'bg-[#E3A018]/18 text-[#FBC55B] border-[#E3A018]/55',
+  cyan: 'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/45',
+  magenta: 'bg-[#F472B6]/15 text-[#F9A8D4] border-[#F472B6]/45',
 };
 
 const SIZE_CLASSES = {
-  sm: 'px-2 py-0.5 text-[11px] gap-1',
-  md: 'px-2.5 py-1 text-xs gap-1.5',
+  sm: 'px-2 py-1 text-[10px] gap-1',
+  md: 'px-2.5 py-1 text-[11px] gap-1.5',
 } as const;
 
 export const Badge: React.FC<BadgeProps> = ({
@@ -42,7 +42,7 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center font-medium rounded-full border whitespace-nowrap shrink-0 leading-none',
+        'inline-flex items-center font-mono uppercase tracking-[0.11em] font-medium rounded-none border whitespace-nowrap shrink-0 leading-none',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className

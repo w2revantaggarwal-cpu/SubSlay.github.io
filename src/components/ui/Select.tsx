@@ -39,7 +39,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="text-xs font-medium text-slate-300 select-none"
+            className="font-mono text-[10px] uppercase tracking-[0.14em] font-medium text-zinc-400 select-none"
           >
             {label}
           </label>
@@ -52,19 +52,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
             className={cn(
-              'h-10 w-full appearance-none rounded-xl bg-[#0B1020]/90 border px-3 pr-9 text-sm text-slate-100',
+              'h-10 w-full appearance-none rounded-none bg-[#08090B] border px-3 pr-9 text-sm text-[#F4F3EE]',
               'transition-[border-color,box-shadow,background-color] duration-[var(--duration-micro)] ease-[var(--ease-standard)]',
-              'focus:outline-none focus:ring-2 focus:ring-offset-0 cursor-pointer',
+              'focus:outline-none focus:ring-1 focus:ring-offset-0 cursor-pointer',
               error
-                ? 'border-[#FF2D55]/70 focus:border-[#FF2D55] focus:ring-[#FF2D55]/25'
-                : 'border-white/10 hover:border-white/20 focus:border-[#7C3AED] focus:ring-[#7C3AED]/25',
+                ? 'border-[#D9381E] focus:border-[#D9381E] focus:ring-[#D9381E]/40'
+                : 'border-white/20 hover:border-white/35 focus:border-[#F4F3EE] focus:ring-[#F4F3EE]/25',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               className
             )}
             {...props}
           >
             {placeholder && (
-              <option value="" disabled className="bg-[#0B1020] text-slate-400">
+              <option value="" disabled className="bg-[#111318] text-slate-400">
                 {placeholder}
               </option>
             )}
@@ -73,7 +73,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                 key={opt.value}
                 value={opt.value}
                 disabled={opt.disabled}
-                className="bg-[#0B1020] text-slate-100"
+                className="bg-[#111318] text-[#F5F5F0]"
               >
                 {opt.label}
               </option>
@@ -87,7 +87,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         </div>
 
         {error && (
-          <p id={errorId} className="text-xs text-[#FF6B86]" role="alert">
+          <p id={errorId} className="text-xs text-[#FF7A70]" role="alert">
             {error}
           </p>
         )}

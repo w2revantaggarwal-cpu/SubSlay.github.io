@@ -46,8 +46,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
             transition={{ duration: DURATIONS.micro }}
             className={cn(
-              'pointer-events-none absolute z-50 px-2.5 py-1.5 rounded-lg glass-raised',
-              'text-xs font-medium text-slate-100 whitespace-nowrap shadow-xl',
+              'pointer-events-none absolute z-50 px-2.5 py-1.5 rounded-none glass-raised',
+              'font-mono text-[11px] uppercase tracking-[0.08em] text-[#F4F3EE] whitespace-nowrap shadow-xl',
               POSITION_CLASSES[side]
             )}
           >

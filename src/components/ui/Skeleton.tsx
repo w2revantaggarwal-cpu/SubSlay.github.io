@@ -11,17 +11,17 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   ...props
 }) => {
   const variantClasses = {
-    text: 'h-4 w-full rounded-md',
-    card: 'h-36 w-full rounded-2xl',
+    text: 'h-4 w-full rounded-none',
+    card: 'h-36 w-full rounded-none',
     circle: 'h-10 w-10 rounded-full',
-    rect: 'h-10 w-full rounded-xl',
+    rect: 'h-10 w-full rounded-none',
   }[variant];
 
   return (
     <div
       aria-hidden="true"
       className={cn(
-        'relative overflow-hidden bg-[#121A33]/75 border border-white/[0.06]',
+        'relative overflow-hidden bg-[#12151E] border border-white/15',
         variantClasses,
         className
       )}

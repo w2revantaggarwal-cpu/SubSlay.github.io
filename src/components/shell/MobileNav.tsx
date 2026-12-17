@@ -26,7 +26,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onSelectTab }) 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-white/[0.08] bg-[#0B1020]/90 backdrop-blur-xl px-2 py-1"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-white/15 bg-black/95 px-2 py-1"
     >
       <div className="grid grid-cols-4 gap-1">
         {ITEMS.map((item) => {
@@ -40,15 +40,15 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onSelectTab }) 
                 onSelectTab(item.id);
               }}
               className={cn(
-                'relative overflow-hidden flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-medium cursor-pointer transition-all active:scale-[0.97]',
-                isActive ? 'text-white' : 'text-slate-400'
+                'relative overflow-hidden flex flex-col items-center justify-center gap-0.5 py-2 rounded-none font-mono text-[10px] uppercase tracking-[0.1em] font-medium cursor-pointer transition-colors active:scale-[0.98]',
+                isActive ? 'text-[#F4F3EE]' : 'text-zinc-400'
               )}
             >
               {isActive && (
                 <motion.span
                   layoutId="app-nav-mobile-indicator"
                   transition={reducedMotion ? { duration: 0 } : SPRINGS.snappy}
-                  className="absolute inset-0 rounded-xl bg-[#121A33] border border-white/15"
+                  className="absolute inset-0 rounded-none bg-[#12151E] border border-white/25 border-t-2 border-t-[#1E5BFF]"
                   aria-hidden="true"
                 />
               )}

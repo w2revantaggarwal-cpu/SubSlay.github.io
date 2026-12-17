@@ -8,6 +8,7 @@ import { useReducedMotion } from '@/src/hooks';
 import { formatCurrency } from '@/src/utils/currency';
 import { getMonthlyCostINR, getYearlyCostINR } from '@/src/utils/vampire';
 import { showUndoSnackbar } from '@/src/utils/toast';
+import { soundEngine } from '@/src/utils/sound';
 import { Badge, Button, Modal } from '@/src/components/ui';
 
 interface SlayModalProps {
@@ -75,6 +76,7 @@ export const SlayModal: React.FC<SlayModalProps> = ({
       const snapshot = slaySubscription(targetId, selectedReason);
       setStep('success');
       processingLockRef.current = false;
+      soundEngine.playSlay();
 
       if (!reducedMotion && !confettiFiredRef.current) {
         confettiFiredRef.current = true;
@@ -82,7 +84,7 @@ export const SlayModal: React.FC<SlayModalProps> = ({
           particleCount: 70,
           spread: 75,
           origin: { y: 0.55 },
-          colors: ['#10B981', '#FF2D55', '#22D3EE', '#7C3AED'],
+          colors: ['#10D48E', '#FF453A', '#38BDF8', '#3B6EFF'],
         });
       }
 
@@ -128,19 +130,19 @@ export const SlayModal: React.FC<SlayModalProps> = ({
             exit={{ opacity: 0, x: -10 }}
             className="space-y-4"
           >
-            <div className="rounded-2xl bg-[#FF2D55]/10 border border-[#FF2D55]/25 p-4 flex items-start gap-3">
-              <ShieldAlert className="h-5 w-5 text-[#FF6B86] shrink-0 mt-0.5" />
+            <div className="rounded-none bg-[#D9381E]/12 border border-[#D9381E]/45 p-4 flex items-start gap-3">
+              <ShieldAlert className="h-5 w-5 text-[#FF8C7A] shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-semibold text-[#F4F3EE]">
                   Stop recurring renewals for {subscription.name}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1 text-xs text-zinc-300">
                   Cancelling saves{' '}
-                  <span className="font-mono tabular-nums font-semibold text-[#34D399]">
+                  <span className="font-mono tabular-nums font-semibold text-[#3CE5A7]">
                     {formatCurrency(slainMonthly, currency)}/mo
                   </span>{' '}
                   and{' '}
-                  <span className="font-mono tabular-nums font-semibold text-[#34D399]">
+                  <span className="font-mono tabular-nums font-semibold text-[#3CE5A7]">
                     {formatCurrency(slainYearly, currency)}/yr
                   </span>
                   .
@@ -171,8 +173,8 @@ export const SlayModal: React.FC<SlayModalProps> = ({
             exit={{ opacity: 0, x: -10 }}
             className="space-y-4"
           >
-            <p className="text-sm text-slate-300">
-              Why are you cancelling <span className="font-semibold text-white">{subscription.name}</span>?
+            <p className="text-sm text-zinc-300">
+              Why are you cancelling <span className="font-semibold text-[#F4F3EE]">{subscription.name}</span>?
             </p>
 
             <div className="space-y-2" role="radiogroup" aria-label="Cancellation reason">
@@ -181,10 +183,10 @@ export const SlayModal: React.FC<SlayModalProps> = ({
                 return (
                   <label
                     key={reason}
-                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
+                    className={`flex items-center gap-3 rounded-none border px-4 py-3 cursor-pointer transition-colors ${
                       checked
-                        ? 'bg-[#7C3AED]/15 border-[#7C3AED]/50 text-white'
-                        : 'bg-[#0B1020]/70 border-white/10 text-slate-300 hover:border-white/20'
+                        ? 'bg-[#1E5BFF]/18 border-[#1E5BFF] text-[#F4F3EE]'
+                        : 'bg-[#08090B] border-white/15 text-zinc-300 hover:border-white/30'
                     }`}
                   >
                     <input
@@ -193,7 +195,7 @@ export const SlayModal: React.FC<SlayModalProps> = ({
                       value={reason}
                       checked={checked}
                       onChange={() => setSelectedReason(reason)}
-                      className="accent-[#7C3AED]"
+                      className="accent-[#1E5BFF]"
                     />
                     <span className="text-sm">{reason}</span>
                   </label>
@@ -224,22 +226,22 @@ export const SlayModal: React.FC<SlayModalProps> = ({
             exit={{ opacity: 0 }}
             className="py-8 flex flex-col items-center text-center space-y-4"
           >
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FF2D55]/15 border border-[#FF2D55]/30 text-[#FF6B86]">
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-none bg-[#D9381E]/15 border border-[#D9381E]/45 text-[#FF8C7A]">
               <Loader2 className="h-8 w-8 animate-spin" />
             </div>
             <div className="w-full max-w-xs space-y-2">
-              <p className="text-base font-semibold text-white">
+              <p className="text-base font-semibold text-[#F4F3EE]">
                 Revoking renewal token for {slainName}...
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Updating ledger and calculating annual savings
               </p>
-              <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden mt-3">
+              <div className="h-1.5 w-full rounded-none bg-white/10 overflow-hidden mt-3">
                 <motion.div
                   initial={{ width: '0%' }}
                   animate={{ width: '100%' }}
                   transition={{ duration: reducedMotion ? 0 : 2.8, ease: 'easeInOut' }}
-                  className="h-full rounded-full bg-gradient-to-r from-[#FF2D55] via-[#7C3AED] to-[#10B981]"
+                  className="h-full rounded-none bg-gradient-to-r from-[#D9381E] via-[#1E5BFF] to-[#10D48E]"
                 />
               </div>
             </div>
@@ -269,7 +271,7 @@ export const SlayModal: React.FC<SlayModalProps> = ({
                 initial={{ scale: 0.3, opacity: 0.7 }}
                 animate={{ scale: 2.6, opacity: 0 }}
                 transition={{ duration: 0.85, ease: 'easeOut' }}
-                className="pointer-events-none absolute top-10 h-24 w-24 rounded-full border-2 border-[#10B981]"
+                className="pointer-events-none absolute top-10 h-24 w-24 rounded-full border-2 border-[#10D48E]"
               />
             )}
 
@@ -277,15 +279,15 @@ export const SlayModal: React.FC<SlayModalProps> = ({
               initial={reducedMotion ? undefined : { scale: 0.7, rotate: -10 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-              className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#10B981]/15 border border-[#10B981]/35 text-[#34D399]"
+              className="relative z-10 flex h-16 w-16 items-center justify-center rounded-none bg-[#10D48E]/15 border border-[#10D48E]/45 text-[#3CE5A7]"
             >
               <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" aria-hidden="true">
                 <motion.path
                   d="M5 13l4 4L19 7"
                   stroke="currentColor"
                   strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
                   initial={reducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={{ duration: reducedMotion ? 0 : 0.45, ease: 'easeOut' }}
@@ -297,10 +299,10 @@ export const SlayModal: React.FC<SlayModalProps> = ({
               <Badge variant="emerald" size="md">
                 Annualized Savings Locked
               </Badge>
-              <h3 className="mt-3 text-xl font-bold text-white">
+              <h3 className="mt-3 text-xl font-bold text-[#F4F3EE]">
                 {slainName} has been slain
               </h3>
-              <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#34D399]">
+              <p className="mt-1 font-[var(--ss-font-display)] tabular-nums text-2xl font-extrabold text-[#3CE5A7]">
                 +{formatCurrency(slainYearly, currency)}/yr saved
               </p>
             </div>

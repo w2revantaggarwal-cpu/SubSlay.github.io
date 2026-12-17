@@ -18,21 +18,30 @@ export interface StatCardProps {
 }
 
 const TONE_ICON_BG: Record<StatTone, string> = {
-  default: 'bg-white/[0.07] text-slate-200 border-white/10',
-  crimson: 'bg-[#FF2D55]/15 text-[#FF6B86] border-[#FF2D55]/25',
-  emerald: 'bg-[#10B981]/15 text-[#34D399] border-[#10B981]/25',
-  violet: 'bg-[#7C3AED]/18 text-[#A78BFA] border-[#7C3AED]/30',
-  amber: 'bg-[#F59E0B]/15 text-[#FBBF24] border-[#F59E0B]/25',
-  cyan: 'bg-[#22D3EE]/15 text-[#67E8F9] border-[#22D3EE]/25',
+  default: 'bg-white/[0.05] text-[#F4F3EE] border-white/20',
+  crimson: 'bg-[#D9381E]/15 text-[#FF8C7A] border-[#D9381E]/45',
+  emerald: 'bg-[#10D48E]/15 text-[#3CE5A7] border-[#10D48E]/45',
+  violet: 'bg-[#1E5BFF]/18 text-[#8BAEFF] border-[#1E5BFF]/45',
+  amber: 'bg-[#E3A018]/15 text-[#FBC55B] border-[#E3A018]/45',
+  cyan: 'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/45',
 };
 
 const TONE_VALUE_COLOR: Record<StatTone, string> = {
-  default: 'text-white',
-  crimson: 'text-[#FF6B86]',
-  emerald: 'text-[#34D399]',
-  violet: 'text-white',
-  amber: 'text-[#FBBF24]',
-  cyan: 'text-[#67E8F9]',
+  default: 'text-[#F4F3EE]',
+  crimson: 'text-[#FF8C7A]',
+  emerald: 'text-[#3CE5A7]',
+  violet: 'text-[#F4F3EE]',
+  amber: 'text-[#FBC55B]',
+  cyan: 'text-[#7DD3FC]',
+};
+
+const TONE_BAR_COLOR: Record<StatTone, string> = {
+  default: '#F4F3EE',
+  crimson: '#D9381E',
+  emerald: '#10D48E',
+  violet: '#1E5BFF',
+  amber: '#E3A018',
+  cyan: '#38BDF8',
 };
 
 export const StatCard: React.FC<StatCardProps> = ({
@@ -57,11 +66,13 @@ export const StatCard: React.FC<StatCardProps> = ({
   const content = (
     <>
       <div className="relative z-10 flex items-center justify-between gap-3">
-        <span className="text-xs font-medium text-slate-400 truncate">{label}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 truncate">
+          {label}
+        </span>
         {icon && (
           <div
             className={cn(
-              'flex h-8 w-8 items-center justify-center rounded-xl border shrink-0 transition-transform duration-200 group-hover/stat:scale-110 group-hover/stat:-rotate-6',
+              'flex h-8 w-8 items-center justify-center rounded-none border shrink-0 transition-transform duration-200 group-hover/stat:scale-105',
               TONE_ICON_BG[tone]
             )}
           >
@@ -73,16 +84,22 @@ export const StatCard: React.FC<StatCardProps> = ({
       <div className="relative z-10">
         <div
           className={cn(
-            'font-mono tabular-nums text-2xl font-semibold tracking-tight',
+            'font-[var(--ss-font-display)] tabular-nums text-2xl sm:text-[1.7rem] font-extrabold tracking-tight',
             TONE_VALUE_COLOR[tone]
           )}
         >
           {display}
         </div>
         {sublabel && (
-          <p className="mt-1 text-xs text-slate-400 truncate">{sublabel}</p>
+          <p className="mt-1.5 text-xs text-zinc-400 truncate">{sublabel}</p>
         )}
       </div>
+
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] opacity-85"
+        style={{ backgroundColor: TONE_BAR_COLOR[tone] }}
+      />
     </>
   );
 
@@ -91,14 +108,14 @@ export const StatCard: React.FC<StatCardProps> = ({
       <Card
         interactive
         className={cn(
-          'group/stat flex flex-col justify-between gap-3 hover:-translate-y-0.5 transition-transform',
+          'group/stat flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-transform',
           className
         )}
       >
         <button
           type="button"
           onClick={onClick}
-          className="flex flex-col justify-between gap-3 w-full h-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] rounded-lg"
+          className="flex flex-col justify-between gap-4 w-full h-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5BFF]"
         >
           {content}
         </button>
@@ -110,7 +127,7 @@ export const StatCard: React.FC<StatCardProps> = ({
     <Card
       interactive
       className={cn(
-        'group/stat flex flex-col justify-between gap-3 hover:-translate-y-0.5',
+        'group/stat flex flex-col justify-between gap-4 hover:-translate-y-0.5',
         className
       )}
     >

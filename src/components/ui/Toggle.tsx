@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { cn } from '@/src/lib/cn';
 import { SPRINGS } from '@/src/lib/motion';
 import { useReducedMotion } from '@/src/hooks';
+import { soundEngine } from '@/src/utils/sound';
 
 export interface ToggleProps {
   checked: boolean;
@@ -37,7 +38,7 @@ export const Toggle: React.FC<ToggleProps> = ({
           {label && (
             <label
               htmlFor={id}
-              className="block text-sm font-medium text-slate-100 cursor-pointer select-none"
+              className="block text-sm font-medium text-[#F5F5F0] cursor-pointer select-none"
             >
               {label}
             </label>
@@ -55,20 +56,23 @@ export const Toggle: React.FC<ToggleProps> = ({
         aria-checked={checked}
         aria-label={label ?? 'Toggle switch'}
         disabled={disabled}
-        onClick={() => onChange(!checked)}
+        onClick={() => {
+          soundEngine.playToggle(!checked);
+          onChange(!checked);
+        }}
         className={cn(
-          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-[var(--duration-short)]',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070A14]',
+          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-none border p-0.5 transition-colors duration-[var(--duration-short)]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5BFF] focus-visible:ring-offset-2 focus-visible:ring-offset-black',
           checked
-            ? 'bg-[#7C3AED] border-[#A78BFA]/40'
-            : 'bg-[#121A33] border-white/15'
+            ? 'bg-[#1E5BFF] border-[#1E5BFF]'
+            : 'bg-[#08090B] border-white/25'
         )}
       >
         <motion.span
           initial={false}
           animate={{ x: checked ? 20 : 0 }}
           transition={reducedMotion ? { duration: 0 } : SPRINGS.bouncy}
-          className="block h-4.5 w-4.5 rounded-full bg-white shadow-sm"
+          className="block h-4.5 w-4.5 rounded-none bg-[#F4F3EE]"
         />
       </button>
     </div>

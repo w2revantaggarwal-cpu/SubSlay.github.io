@@ -24,4 +24,4 @@ Production assets are emitted to `dist/` using `base: './'` for static hosting c
 
 1. Push to the `main` branch.
 2. In your GitHub repository settings, enable **Pages → Source: GitHub Actions**.
-3. The included workflow `.github/workflows/deploy.yml` runs on Node 20 (`npm ci`, `npm run build`, uploads `dist/`, and publishes automatically).
+3. The included workflow `.github/workflows/deploy.yml` runs on Node 22 (`npm install`, `npm run build`, uploads `dist/`, and publishes automatically).
